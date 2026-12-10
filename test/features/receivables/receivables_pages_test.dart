@@ -863,7 +863,7 @@ void main() {
     ) async {
       final CreditPosition ok = CreditPosition.fromJson(<String, dynamic>{
         ...creditJson(),
-        'exposure': <String, dynamic>{},
+        'exposure': const <String, dynamic>{},
       });
       await tester.pumpWidget(wrap(CreditBlockBanner(position: ok)));
       expect(find.byKey(const Key('credit-banner-blocked')), findsNothing);

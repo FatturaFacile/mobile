@@ -71,7 +71,7 @@ void main() {
 
     test('allocation types read both source_type and type', () {
       expect(
-        ReceivableAllocation.fromJson(<String, dynamic>{
+        ReceivableAllocation.fromJson(const <String, dynamic>{
           'id': '1',
           'type': 'discount',
           'amount': '1.00',
@@ -79,7 +79,7 @@ void main() {
         AllocationType.discount,
       );
       expect(
-        ReceivableAllocation.fromJson(<String, dynamic>{
+        ReceivableAllocation.fromJson(const <String, dynamic>{
           'id': '1',
           'source_type': 'debit_adjustment',
           'amount': '-5.00',
@@ -136,7 +136,7 @@ void main() {
     });
 
     test('work with the default 30/60/90/120 definition as well', () {
-      final AgingReport r = AgingReport.fromJson(<String, dynamic>{
+      final AgingReport r = AgingReport.fromJson(const <String, dynamic>{
         'buckets': <Map<String, dynamic>>[
           <String, dynamic>{'key': 'current', 'from': 0, 'to': 0},
           <String, dynamic>{'key': '1_30', 'from': 1, 'to': 30},
@@ -155,7 +155,7 @@ void main() {
     test(
       'derive bounds from the keys when the response has no definitions',
       () {
-        final AgingReport r = AgingReport.fromJson(<String, dynamic>{
+        final AgingReport r = AgingReport.fromJson(const <String, dynamic>{
           'totals': <String, dynamic>{
             'current': '1.00',
             '1_30': '2.00',
@@ -328,13 +328,13 @@ void main() {
       expect(CreditPosition.fromJson(creditJson()).alert, CreditAlert.warning);
       final CreditPosition clean = CreditPosition.fromJson(<String, dynamic>{
         ...creditJson(),
-        'exposure': <String, dynamic>{},
+        'exposure': const <String, dynamic>{},
       });
       expect(clean.alert, CreditAlert.none);
     });
 
     test('decision is read as an object or as a plain outcome string', () {
-      final CreditDecision d = CreditDecision.fromJson(<String, dynamic>{
+      final CreditDecision d = CreditDecision.fromJson(const <String, dynamic>{
         'outcome': 'block',
         'reason': 'Limit exceeded',
         'breaches': <dynamic>[
@@ -394,7 +394,7 @@ void main() {
       expect(r.factors.single.value, '0.4');
       expect(r.factors.single.points, 20);
       expect(
-        RiskScore.fromJson(<String, dynamic>{'score': 80}).rating,
+        RiskScore.fromJson(const <String, dynamic>{'score': 80}).rating,
         RiskRating.critical,
       );
       expect(RiskRating.fromScore(24.9), RiskRating.low);
@@ -406,7 +406,7 @@ void main() {
     test(
       'dso is null without sales and matches receivables / sales x days',
       () {
-        final DsoResult d = DsoResult.fromJson(<String, dynamic>{
+        final DsoResult d = DsoResult.fromJson(const <String, dynamic>{
           'as_of': '2030-02-10',
           'period_days': 90,
           'currency': 'CHF',
@@ -420,7 +420,7 @@ void main() {
           22.5,
         );
         expect(
-          DsoResult.fromJson(<String, dynamic>{
+          DsoResult.fromJson(const <String, dynamic>{
             'receivables': '10.00',
             'credit_sales': '0.00',
             'dso': null,
@@ -432,7 +432,7 @@ void main() {
     );
 
     test('provision lines multiply the open amount by the rate', () {
-      final ProvisionReport p = ProvisionReport.fromJson(<String, dynamic>{
+      final ProvisionReport p = ProvisionReport.fromJson(const <String, dynamic>{
         'currency': 'CHF',
         'lines': <Map<String, dynamic>>[
           <String, dynamic>{
@@ -497,7 +497,7 @@ void main() {
     test('statement aging also accepts the /aging shape with totals', () {
       final CustomerStatement s = CustomerStatement.fromJson(<String, dynamic>{
         ...statementJson(),
-        'aging': <String, dynamic>{
+        'aging': const <String, dynamic>{
           'buckets': customBuckets,
           'totals': <String, dynamic>{'current': '5.00', '1_15': '6.00'},
         },

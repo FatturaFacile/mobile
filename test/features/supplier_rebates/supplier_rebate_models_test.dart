@@ -54,7 +54,7 @@ void main() {
     });
 
     test('unknown or missing enum values fall back to safe defaults', () {
-      final RebateAgreement a = RebateAgreement.fromJson(<String, dynamic>{
+      final RebateAgreement a = RebateAgreement.fromJson(const <String, dynamic>{
         'id': 'x',
         'tier_mode': 'weird',
         'rebate_type': 'weird',
@@ -115,7 +115,7 @@ void main() {
     });
 
     test('parses the bonus object', () {
-      final AgreementProgress p = AgreementProgress.fromJson(<String, dynamic>{
+      final AgreementProgress p = AgreementProgress.fromJson(const <String, dynamic>{
         'qualifying_volume': '30000.00',
         'earned_rebate': '0.00',
         'accrued_rebate': '0.00',
@@ -186,7 +186,7 @@ void main() {
     });
 
     test('a missing gross amount defaults to the net amount', () {
-      final SettlementProposal p = SettlementProposal.fromJson(<String, dynamic>{
+      final SettlementProposal p = SettlementProposal.fromJson(const <String, dynamic>{
         'id': 'p',
         'amount': '10.00',
       });

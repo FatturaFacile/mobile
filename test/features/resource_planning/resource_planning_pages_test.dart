@@ -140,7 +140,7 @@ void main() {
           theme: ffThemeData(),
           home: Scaffold(
             body: CapacityHeatmapList(
-              heatmap: CapacityHeatmap.fromJson(<String, dynamic>{
+              heatmap: CapacityHeatmap.fromJson(const <String, dynamic>{
                 'from': '2030-03-04',
                 'to': '2030-03-10',
                 'granularity': 'week',
