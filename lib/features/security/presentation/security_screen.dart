@@ -82,7 +82,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
         ],
       ),
     );
-    controller.dispose();
+    // Not disposed here: the dialog's field still uses it while the route animates out.
     if (pin == null) {
       return;
     }

@@ -394,8 +394,7 @@ class _HelpdeskTicketPageState extends ConsumerState<HelpdeskTicketPage> {
             isBillable: billable,
           );
     }
-    minutes.dispose();
-    description.dispose();
+    // Not disposed here: the dialog's fields still use them while the route animates out.
   }
 
   Future<void> _escalate(HelpdeskStrings s, EscalationTarget target) async {

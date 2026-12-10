@@ -584,7 +584,7 @@ class _JournalsTabState extends ConsumerState<JournalsTab> {
       ),
     );
     final String text = reason.text.trim();
-    reason.dispose();
+    // Not disposed here: the dialog's field still uses it while the route animates out.
     if (ok != true) {
       return;
     }
