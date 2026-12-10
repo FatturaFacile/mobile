@@ -636,10 +636,7 @@ class _AdjustmentsTabState extends ConsumerState<_AdjustmentsTab> {
         if (state.adjustments.isEmpty)
           Padding(
             padding: const EdgeInsets.all(FfSpace.space4),
-            child: Text(
-              s(SV.noAdjustments),
-              key: const Key('chvat-adj-empty'),
-            ),
+            child: Text(s(SV.noAdjustments), key: const Key('chvat-adj-empty')),
           )
         else
           for (final InputTaxAdjustment a in state.adjustments)

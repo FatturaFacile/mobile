@@ -20,7 +20,9 @@ void main() {
   late ResourcePlanningRepositoryImpl repo;
 
   setUp(() {
-    adapter = FakeAdapter((RequestOptions o) => json(200, envelope(<dynamic>[])));
+    adapter = FakeAdapter(
+      (RequestOptions o) => json(200, envelope(<dynamic>[])),
+    );
     final Dio dio = Dio(
       BaseOptions(
         baseUrl: 'http://x/api/v1',
@@ -39,7 +41,9 @@ void main() {
         envelope(<Map<String, dynamic>>[resourceJson('e1', 'Anna Rossi')]),
       );
 
-      final List<ResourceLookup> rows = await repo.resources(departmentId: 'd1');
+      final List<ResourceLookup> rows = await repo.resources(
+        departmentId: 'd1',
+      );
 
       expect(only().method, 'GET');
       expect(only().path, '/resource-planning/resources');
@@ -47,30 +51,41 @@ void main() {
       expect(rows.single.fullName, 'Anna Rossi');
     });
 
-    test('projects are searched on the projects endpoint, not on the module', () async {
-      adapter.handler = (RequestOptions o) => json(
-        200,
-        envelope(<Map<String, dynamic>>[
-          <String, dynamic>{'id': 'p1', 'project_number': 'P-001', 'name': 'Relaunch'},
-        ]),
-      );
+    test(
+      'projects are searched on the projects endpoint, not on the module',
+      () async {
+        adapter.handler = (RequestOptions o) => json(
+          200,
+          envelope(<Map<String, dynamic>>[
+            <String, dynamic>{
+              'id': 'p1',
+              'project_number': 'P-001',
+              'name': 'Relaunch',
+            },
+          ]),
+        );
 
-      final List<ProjectRef> rows = await repo.projects(search: ' relaunch ');
+        final List<ProjectRef> rows = await repo.projects(search: ' relaunch ');
 
-      expect(only().path, '/projects');
-      expect(only().queryParameters['search'], 'relaunch');
-      expect(only().queryParameters['per_page'], projectPageSize);
-      expect(rows.single.label, 'P-001 - Relaunch');
-    });
+        expect(only().path, '/projects');
+        expect(only().queryParameters['search'], 'relaunch');
+        expect(only().queryParameters['per_page'], projectPageSize);
+        expect(rows.single.label, 'P-001 - Relaunch');
+      },
+    );
 
-    test('a project listing without a term sends no search parameter', () async {
-      await repo.projects();
+    test(
+      'a project listing without a term sends no search parameter',
+      () async {
+        await repo.projects();
 
-      expect(only().queryParameters.containsKey('search'), isFalse);
-    });
+        expect(only().queryParameters.containsKey('search'), isFalse);
+      },
+    );
 
     test('a refused project listing is a forbidden error the picker can fall back from', () async {
-      adapter.handler = (RequestOptions o) => json(403, <String, dynamic>{'detail': 'no'});
+      adapter.handler = (RequestOptions o) =>
+          json(403, <String, dynamic>{'detail': 'no'});
 
       await expectLater(
         repo.projects(),
@@ -93,7 +108,10 @@ void main() {
           mutationJson(
             <Map<String, dynamic>>[allocationJson('a9')],
             warnings: <Map<String, dynamic>>[
-              <String, dynamic>{'code': 'skill_missing', 'params': <String, dynamic>{'skill_id': 's1'}},
+              <String, dynamic>{
+                'code': 'skill_missing',
+                'params': <String, dynamic>{'skill_id': 's1'},
+              },
             ],
           ),
         ),
@@ -159,7 +177,12 @@ void main() {
         envelope(
           mutationJson(<Map<String, dynamic>>[
             allocationJson('a1', end: '2030-03-05'),
-            allocationJson('a2', start: '2030-03-06', employeeId: 'e2', employeeName: 'Bruno Bianchi'),
+            allocationJson(
+              'a2',
+              start: '2030-03-06',
+              employeeId: 'e2',
+              employeeName: 'Bruno Bianchi',
+            ),
           ]),
         ),
       );
@@ -178,14 +201,19 @@ void main() {
         'employee_id': 'e2',
         'split_date': '2030-03-06',
       });
-      expect(r.allocations.map((ResourceAllocation a) => a.id), <String>['a1', 'a2']);
+      expect(r.allocations.map((ResourceAllocation a) => a.id), <String>[
+        'a1',
+        'a2',
+      ]);
     });
 
     test('converting a soft booking with only an opportunity sends the picked project', () async {
       adapter.handler = (RequestOptions o) => json(
         200,
         envelope(
-          mutationJson(<Map<String, dynamic>>[allocationJson('a3', type: 'HardCommitted')]),
+          mutationJson(<Map<String, dynamic>>[
+            allocationJson('a3', type: 'HardCommitted'),
+          ]),
         ),
       );
 
@@ -218,8 +246,16 @@ void main() {
         ),
         throwsA(
           isA<ResourcePlanningException>()
-              .having((ResourcePlanningException e) => e.kind, 'kind', ResourcePlanningErrorKind.invalid)
-              .having((ResourcePlanningException e) => e.violations.single.code, 'code', 'overload'),
+              .having(
+                (ResourcePlanningException e) => e.kind,
+                'kind',
+                ResourcePlanningErrorKind.invalid,
+              )
+              .having(
+                (ResourcePlanningException e) => e.violations.single.code,
+                'code',
+                'overload',
+              ),
         ),
       );
     });
@@ -229,7 +265,15 @@ void main() {
     test('creating a skill posts the draft', () async {
       adapter.handler = (RequestOptions o) => json(
         201,
-        envelope(skillJson('s1', 'Forklift', category: 'HSE', cert: true, code: 'FORK')),
+        envelope(
+          skillJson(
+            's1',
+            'Forklift',
+            category: 'HSE',
+            cert: true,
+            code: 'FORK',
+          ),
+        ),
       );
 
       final Skill k = await repo.createSkill(
@@ -278,7 +322,15 @@ void main() {
     test('a profile is upserted with a POST and parsed with its certificate verdict', () async {
       adapter.handler = (RequestOptions o) => json(
         200,
-        envelope(profileJson('pr1', level: 5, cert: true, certStatus: 'expired', validUntil: '2031-01-31')),
+        envelope(
+          profileJson(
+            'pr1',
+            level: 5,
+            cert: true,
+            certStatus: 'expired',
+            validUntil: '2031-01-31',
+          ),
+        ),
       );
 
       final EmployeeSkillProfile p = await repo.saveSkillProfile(
@@ -316,8 +368,18 @@ void main() {
       adapter.handler = (RequestOptions o) => json(
         200,
         envelope(<Map<String, dynamic>>[
-          <String, dynamic>{'id': 't1', 'department_id': null, 'cost_center_id': null, 'target_percent': 70},
-          <String, dynamic>{'id': 't2', 'department_id': 'd1', 'cost_center_id': null, 'target_percent': 80},
+          <String, dynamic>{
+            'id': 't1',
+            'department_id': null,
+            'cost_center_id': null,
+            'target_percent': 70,
+          },
+          <String, dynamic>{
+            'id': 't2',
+            'department_id': 'd1',
+            'cost_center_id': null,
+            'target_percent': 80,
+          },
         ]),
       );
 
@@ -331,7 +393,12 @@ void main() {
     test('a target is upserted with a PUT', () async {
       adapter.handler = (RequestOptions o) => json(
         200,
-        envelope(<String, dynamic>{'id': 't2', 'department_id': 'd1', 'cost_center_id': null, 'target_percent': 82.5}),
+        envelope(<String, dynamic>{
+          'id': 't2',
+          'department_id': 'd1',
+          'cost_center_id': null,
+          'target_percent': 82.5,
+        }),
       );
 
       final UtilizationTarget t = await repo.saveUtilizationTarget(
@@ -340,7 +407,10 @@ void main() {
 
       expect(only().method, 'PUT');
       expect(only().path, '/resource-planning/utilization-targets');
-      expect(only().data, <String, dynamic>{'department_id': 'd1', 'target_percent': 82.5});
+      expect(only().data, <String, dynamic>{
+        'department_id': 'd1',
+        'target_percent': 82.5,
+      });
       expect(t.targetPercent, 82.5);
     });
 
@@ -348,7 +418,15 @@ void main() {
       adapter.handler = (RequestOptions o) => json(
         200,
         envelope(<Map<String, dynamic>>[
-          <String, dynamic>{'id': 'h1', 'country': 'CH', 'month': 3, 'day': 19, 'year': null, 'name': 'San Giuseppe', 'day_fraction': 1},
+          <String, dynamic>{
+            'id': 'h1',
+            'country': 'CH',
+            'month': 3,
+            'day': 19,
+            'year': null,
+            'name': 'San Giuseppe',
+            'day_fraction': 1,
+          },
         ]),
       );
       final List<LocalHoliday> rows = await repo.localHolidays();
@@ -358,10 +436,25 @@ void main() {
       adapter.calls.clear();
       adapter.handler = (RequestOptions o) => json(
         201,
-        envelope(<String, dynamic>{'id': 'h2', 'country': 'IT', 'month': 12, 'day': 24, 'year': 2030, 'name': 'Closing', 'day_fraction': 0.5}),
+        envelope(<String, dynamic>{
+          'id': 'h2',
+          'country': 'IT',
+          'month': 12,
+          'day': 24,
+          'year': 2030,
+          'name': 'Closing',
+          'day_fraction': 0.5,
+        }),
       );
       final LocalHoliday added = await repo.addLocalHoliday(
-        const LocalHolidayDraft(country: 'IT', month: 12, day: 24, year: 2030, name: 'Closing', dayFraction: 0.5),
+        const LocalHolidayDraft(
+          country: 'IT',
+          month: 12,
+          day: 24,
+          year: 2030,
+          name: 'Closing',
+          dayFraction: 0.5,
+        ),
       );
       expect(only().method, 'POST');
       expect(only().path, '/resource-planning/local-holidays');
@@ -383,7 +476,8 @@ void main() {
     });
 
     test('a missing holiday on delete is a not-found error', () async {
-      adapter.handler = (RequestOptions o) => json(404, <String, dynamic>{'detail': 'gone'});
+      adapter.handler = (RequestOptions o) =>
+          json(404, <String, dynamic>{'detail': 'gone'});
 
       await expectLater(
         repo.deleteLocalHoliday('zz'),

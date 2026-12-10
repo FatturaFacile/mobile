@@ -64,9 +64,18 @@ class _SupplierRebatesHomePageState
           ],
           bottom: TabBar(
             tabs: <Widget>[
-              Tab(key: const Key('rebates-tab-agreements'), text: s(RB.tabAgreements)),
-              Tab(key: const Key('rebates-tab-proposals'), text: s(RB.tabProposals)),
-              Tab(key: const Key('rebates-tab-blankets'), text: s(RB.tabBlankets)),
+              Tab(
+                key: const Key('rebates-tab-agreements'),
+                text: s(RB.tabAgreements),
+              ),
+              Tab(
+                key: const Key('rebates-tab-proposals'),
+                text: s(RB.tabProposals),
+              ),
+              Tab(
+                key: const Key('rebates-tab-blankets'),
+                text: s(RB.tabBlankets),
+              ),
             ],
           ),
         ),
@@ -87,9 +96,24 @@ class _SupplierRebatesHomePageState
             Expanded(
               child: TabBarView(
                 children: <Widget>[
-                  _AgreementList(state: state, lang: lang, s: s, onRefresh: ctrl.load),
-                  _ProposalList(state: state, lang: lang, s: s, onRefresh: ctrl.load),
-                  _ContractList(state: state, lang: lang, s: s, onRefresh: ctrl.load),
+                  _AgreementList(
+                    state: state,
+                    lang: lang,
+                    s: s,
+                    onRefresh: ctrl.load,
+                  ),
+                  _ProposalList(
+                    state: state,
+                    lang: lang,
+                    s: s,
+                    onRefresh: ctrl.load,
+                  ),
+                  _ContractList(
+                    state: state,
+                    lang: lang,
+                    s: s,
+                    onRefresh: ctrl.load,
+                  ),
                 ],
               ),
             ),
@@ -298,9 +322,7 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
   void initState() {
     super.initState();
     Future<void>.microtask(
-      () => ref
-          .read(agreementDetailProvider.notifier)
-          .load(widget.agreementId),
+      () => ref.read(agreementDetailProvider.notifier).load(widget.agreementId),
     );
   }
 
@@ -314,7 +336,10 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
     final BonusProgress? bonus = st.bonusProgress;
     return Scaffold(
       appBar: AppBar(
-        title: Text(a == null ? s(RB.title) : a.code, key: const Key('agreement-title')),
+        title: Text(
+          a == null ? s(RB.title) : a.code,
+          key: const Key('agreement-title'),
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: () =>
@@ -341,7 +366,10 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
                 child: Column(
                   children: <Widget>[
                     if (a.contactName != null)
-                      RebateInfoRow(label: s(RB.supplier), value: a.contactName!),
+                      RebateInfoRow(
+                        label: s(RB.supplier),
+                        value: a.contactName!,
+                      ),
                     RebateInfoRow(
                       label: s(RB.rebateType),
                       value: s.rebateType(a.rebateType),
@@ -438,7 +466,12 @@ class _AgreementDetailPageState extends ConsumerState<AgreementDetailPage> {
                     : Column(
                         children: <Widget>[
                           for (final AccrualRun r in st.runs)
-                            _RunTile(run: r, currency: a.currency, lang: lang, s: s),
+                            _RunTile(
+                              run: r,
+                              currency: a.currency,
+                              lang: lang,
+                              s: s,
+                            ),
                         ],
                       ),
               ),
@@ -525,10 +558,7 @@ class _RunTile extends StatelessWidget {
           value: money(run.cumulativeRebate),
         ),
         if (run.journalEntryId == null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(s(RB.notPosted)),
-          ),
+          Align(alignment: Alignment.centerLeft, child: Text(s(RB.notPosted))),
         if (run.lines.isNotEmpty) ...<Widget>[
           const SizedBox(height: FfSpace.space2),
           Align(
@@ -565,8 +595,7 @@ class _ProposalDetailPageState extends ConsumerState<ProposalDetailPage> {
   void initState() {
     super.initState();
     Future<void>.microtask(
-      () =>
-          ref.read(proposalDetailProvider.notifier).load(widget.proposalId),
+      () => ref.read(proposalDetailProvider.notifier).load(widget.proposalId),
     );
   }
 
@@ -660,7 +689,8 @@ class _ProposalDetailPageState extends ConsumerState<ProposalDetailPage> {
                     strong: true,
                   ),
                   RebateInfoRow(
-                    label: '${s(RB.tax)} ${RebateFormat.percent(p.taxRate, lang)}',
+                    label:
+                        '${s(RB.tax)} ${RebateFormat.percent(p.taxRate, lang)}',
                     value: money(p.taxAmount),
                   ),
                   RebateInfoRow(
@@ -708,7 +738,9 @@ class _ProposalDetailPageState extends ConsumerState<ProposalDetailPage> {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
-                  a.rejected ? Icons.error_outline : Icons.cloud_upload_outlined,
+                  a.rejected
+                      ? Icons.error_outline
+                      : Icons.cloud_upload_outlined,
                 ),
                 title: Text(s.action(a.action)),
                 subtitle: Text(
@@ -828,7 +860,11 @@ class _BlanketBalancePageState extends ConsumerState<BlanketBalancePage> {
                           ),
                           isThreeLine: true,
                           trailing: Text(
-                            RebateFormat.money(l.orderedAmount, b.currency, lang),
+                            RebateFormat.money(
+                              l.orderedAmount,
+                              b.currency,
+                              lang,
+                            ),
                           ),
                         ),
                     ],

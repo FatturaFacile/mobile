@@ -230,8 +230,7 @@ const Map<RB, String> _it = <RB, String>{
   RB.confirmApprove: 'Approvare la proposta di liquidazione?',
   RB.confirmCancel: 'Annullare la proposta? I ratei tornano aperti.',
   RB.actionSent: 'Operazione eseguita',
-  RB.actionQueued:
-      'Nessuna connessione: l’operazione parte appena sei online',
+  RB.actionQueued: 'Nessuna connessione: l’operazione parte appena sei online',
   RB.actionRejected: 'Rifiutata dal server',
   RB.waitingToSend: 'In attesa di invio',
   RB.retry: 'Riprova',
@@ -472,7 +471,8 @@ const Map<RB, String> _de = <RB, String>{
   RB.execCreditNoteRequest: 'Gutschriftsanforderung beim Lieferanten',
   RB.execChargeInvoice: 'Belastungsrechnung an den Lieferanten',
   RB.execApSetOff: 'Verrechnung in den offenen Verbindlichkeiten',
-  RB.executeOnWeb: 'Die Abrechnung wird in der Web- oder Desktop-App ausgeführt',
+  RB.executeOnWeb:
+      'Die Abrechnung wird in der Web- oder Desktop-App ausgeführt',
   RB.gross: 'Bruttobetrag',
   RB.net: 'Nettobetrag',
   RB.tax: 'MwSt',
@@ -525,7 +525,8 @@ const Map<RB, String> _fr = <RB, String>{
   RB.empty: 'Aucun accord fournisseur',
   RB.noProposals: 'Aucune proposition de règlement',
   RB.noContracts: 'Aucun accord-cadre',
-  RB.loadError: 'Les données des ristournes fournisseurs n’ont pas pu être chargées',
+  RB.loadError:
+      'Les données des ristournes fournisseurs n’ont pas pu être chargées',
   RB.offlineCopy: 'Hors ligne : données de la dernière synchronisation',
   RB.refresh: 'Actualiser',
   RB.supplier: 'Fournisseur',
@@ -577,8 +578,7 @@ const Map<RB, String> _fr = <RB, String>{
   RB.projectedGain: 'Ristourne supplémentaire une fois atteint',
   RB.projectedAtNext: 'Ristourne projetée au palier suivant',
   RB.targetReached: 'Objectif atteint',
-  RB.recomputedOffline:
-      'Calculé sur le téléphone avec le dernier volume connu',
+  RB.recomputedOffline: 'Calculé sur le téléphone avec le dernier volume connu',
   RB.accrualRuns: 'Calculs de régularisation',
   RB.noRuns: 'Aucun calcul de régularisation',
   RB.period: 'Période',

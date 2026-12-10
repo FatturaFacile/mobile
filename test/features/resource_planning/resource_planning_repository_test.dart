@@ -31,29 +31,34 @@ void main() {
   });
 
   group('reads', () {
-    test('the heatmap is requested with the window and the granularity and parsed', () async {
-      adapter.handler = (RequestOptions o) => json(200, envelope(heatmapJson()));
+    test(
+      'the heatmap is requested with the window and the granularity and parsed',
+      () async {
+        adapter.handler = (RequestOptions o) =>
+            json(200, envelope(heatmapJson()));
 
-      final CapacityHeatmap map = await repo.heatmap(
-        from: '2030-03-04',
-        to: '2030-03-24',
-        departmentId: 'd1',
-        employeeIds: <String>['e1', 'e2'],
-      );
+        final CapacityHeatmap map = await repo.heatmap(
+          from: '2030-03-04',
+          to: '2030-03-24',
+          departmentId: 'd1',
+          employeeIds: <String>['e1', 'e2'],
+        );
 
-      final RequestOptions call = adapter.calls.single;
-      expect(call.method, 'GET');
-      expect(call.path, '/resource-planning/capacity/heatmap');
-      expect(call.queryParameters['from'], '2030-03-04');
-      expect(call.queryParameters['to'], '2030-03-24');
-      expect(call.queryParameters['granularity'], 'week');
-      expect(call.queryParameters['department_id'], 'd1');
-      expect(call.queryParameters['employee_id[]'], <String>['e1', 'e2']);
-      expect(map.rows, hasLength(2));
-    });
+        final RequestOptions call = adapter.calls.single;
+        expect(call.method, 'GET');
+        expect(call.path, '/resource-planning/capacity/heatmap');
+        expect(call.queryParameters['from'], '2030-03-04');
+        expect(call.queryParameters['to'], '2030-03-24');
+        expect(call.queryParameters['granularity'], 'week');
+        expect(call.queryParameters['department_id'], 'd1');
+        expect(call.queryParameters['employee_id[]'], <String>['e1', 'e2']);
+        expect(map.rows, hasLength(2));
+      },
+    );
 
     test('empty optional filters are not sent', () async {
-      adapter.handler = (RequestOptions o) => json(200, envelope(heatmapJson()));
+      adapter.handler = (RequestOptions o) =>
+          json(200, envelope(heatmapJson()));
 
       await repo.heatmap(from: '2030-03-04', to: '2030-03-24');
 
@@ -62,29 +67,32 @@ void main() {
       expect(q.containsKey('employee_id[]'), isFalse);
     });
 
-    test('allocations are filtered by the window and the booking type', () async {
-      adapter.handler = (RequestOptions o) => json(
-        200,
-        envelope(<Map<String, dynamic>>[
-          allocationJson('a1'),
-          allocationJson('a2', type: 'HardCommitted'),
-        ]),
-      );
+    test(
+      'allocations are filtered by the window and the booking type',
+      () async {
+        adapter.handler = (RequestOptions o) => json(
+          200,
+          envelope(<Map<String, dynamic>>[
+            allocationJson('a1'),
+            allocationJson('a2', type: 'HardCommitted'),
+          ]),
+        );
 
-      final List<ResourceAllocation> rows = await repo.allocations(
-        from: '2030-03-01',
-        to: '2030-04-30',
-        bookingType: BookingType.hardCommitted,
-        employeeId: 'e1',
-      );
+        final List<ResourceAllocation> rows = await repo.allocations(
+          from: '2030-03-01',
+          to: '2030-04-30',
+          bookingType: BookingType.hardCommitted,
+          employeeId: 'e1',
+        );
 
-      final RequestOptions call = adapter.calls.single;
-      expect(call.path, '/resource-planning/allocations');
-      expect(call.queryParameters['booking_type'], 'HardCommitted');
-      expect(call.queryParameters['employee_id'], 'e1');
-      expect(rows.map((ResourceAllocation a) => a.id), <String>['a1', 'a2']);
-      expect(rows.last.bookingType, BookingType.hardCommitted);
-    });
+        final RequestOptions call = adapter.calls.single;
+        expect(call.path, '/resource-planning/allocations');
+        expect(call.queryParameters['booking_type'], 'HardCommitted');
+        expect(call.queryParameters['employee_id'], 'e1');
+        expect(rows.map((ResourceAllocation a) => a.id), <String>['a1', 'a2']);
+        expect(rows.last.bookingType, BookingType.hardCommitted);
+      },
+    );
 
     test('skills and profiles are parsed from the envelope', () async {
       adapter.handler = (RequestOptions o) => json(
@@ -167,55 +175,71 @@ void main() {
         to: '2030-03-31',
       );
 
-      expect(adapter.calls.single.path, '/resource-planning/capacity/snapshots');
+      expect(
+        adapter.calls.single.path,
+        '/resource-planning/capacity/snapshots',
+      );
       expect(rows.single.utilizationRatePercent, 55);
     });
   });
 
   group('writes', () {
-    test('convert to hard posts to the allocation and returns the verdict', () async {
-      adapter.handler = (RequestOptions o) => json(
-        200,
-        envelope(
-          mutationJson(<Map<String, dynamic>>[
-            allocationJson('a1', type: 'HardCommitted'),
-          ], overloaded: true, peak: 110),
-        ),
-      );
+    test(
+      'convert to hard posts to the allocation and returns the verdict',
+      () async {
+        adapter.handler = (RequestOptions o) => json(
+          200,
+          envelope(
+            mutationJson(
+              <Map<String, dynamic>>[
+                allocationJson('a1', type: 'HardCommitted'),
+              ],
+              overloaded: true,
+              peak: 110,
+            ),
+          ),
+        );
 
-      final AllocationMutationResult r = await repo.convertToHard(
-        'a1',
-        projectId: 'p1',
-      );
+        final AllocationMutationResult r = await repo.convertToHard(
+          'a1',
+          projectId: 'p1',
+        );
 
-      final RequestOptions call = adapter.calls.single;
-      expect(call.method, 'POST');
-      expect(call.path, '/resource-planning/allocations/a1/convert-to-hard');
-      expect(call.data, <String, dynamic>{'project_id': 'p1'});
-      expect(r.allocation.bookingType, BookingType.hardCommitted);
-      expect(r.overload.isOverloaded, isTrue);
-    });
+        final RequestOptions call = adapter.calls.single;
+        expect(call.method, 'POST');
+        expect(call.path, '/resource-planning/allocations/a1/convert-to-hard');
+        expect(call.data, <String, dynamic>{'project_id': 'p1'});
+        expect(r.allocation.bookingType, BookingType.hardCommitted);
+        expect(r.overload.isOverloaded, isTrue);
+      },
+    );
 
-    test('rebalance posts the strategy body and returns every affected row', () async {
-      adapter.handler = (RequestOptions o) => json(
-        200,
-        envelope(
-          mutationJson(<Map<String, dynamic>>[
-            allocationJson('a1', start: '2030-03-11', end: '2030-03-15'),
-          ]),
-        ),
-      );
+    test(
+      'rebalance posts the strategy body and returns every affected row',
+      () async {
+        adapter.handler = (RequestOptions o) => json(
+          200,
+          envelope(
+            mutationJson(<Map<String, dynamic>>[
+              allocationJson('a1', start: '2030-03-11', end: '2030-03-15'),
+            ]),
+          ),
+        );
 
-      final AllocationMutationResult r = await repo.rebalance(
-        'a1',
-        const RebalanceRequest.shiftBy(7),
-      );
+        final AllocationMutationResult r = await repo.rebalance(
+          'a1',
+          const RebalanceRequest.shiftBy(7),
+        );
 
-      final RequestOptions call = adapter.calls.single;
-      expect(call.path, '/resource-planning/allocations/a1/rebalance');
-      expect(call.data, <String, dynamic>{'strategy': 'shift', 'shift_days': 7});
-      expect(r.allocations.single.startDate, '2030-03-11');
-    });
+        final RequestOptions call = adapter.calls.single;
+        expect(call.path, '/resource-planning/allocations/a1/rebalance');
+        expect(call.data, <String, dynamic>{
+          'strategy': 'shift',
+          'shift_days': 7,
+        });
+        expect(r.allocations.single.startDate, '2030-03-11');
+      },
+    );
 
     test('a candidate search posts the query and parses the ranking', () async {
       adapter.handler = (RequestOptions o) => json(
@@ -266,10 +290,7 @@ void main() {
     }
 
     test('the status codes map to the error kinds', () async {
-      expect(
-        (await failing(403)).kind,
-        ResourcePlanningErrorKind.forbidden,
-      );
+      expect((await failing(403)).kind, ResourcePlanningErrorKind.forbidden);
       expect((await failing(404)).kind, ResourcePlanningErrorKind.notFound);
       expect((await failing(409)).kind, ResourcePlanningErrorKind.conflict);
       expect((await failing(500)).kind, ResourcePlanningErrorKind.unknown);

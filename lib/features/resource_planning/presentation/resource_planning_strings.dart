@@ -279,12 +279,16 @@ const Map<RS, String> _it = <RS, String>{
   RS.violationInvalidPeriod: 'Periodo non valido',
   RS.violationNoWorkingDays: 'Nessun giorno lavorativo nel periodo',
   RS.violationHardNeedsProject: 'Una conferma richiede un progetto',
-  RS.violationSkillCertificate: 'Il certificato richiesto dalla competenza non è valido',
-  RS.violationEmployeeNotFound: 'Dipendente non trovato o senza contratto attivo',
+  RS.violationSkillCertificate:
+      'Il certificato richiesto dalla competenza non è valido',
+  RS.violationEmployeeNotFound:
+      'Dipendente non trovato o senza contratto attivo',
   RS.violationWbsNotInProject: 'Il nodo WBS non appartiene al progetto',
   RS.violationOpportunityNotOpen: 'L’opportunità non è aperta',
-  RS.violationSoftNeedsReference: 'Una prenotazione provvisoria richiede un progetto o un’opportunità',
-  RS.violationCertCodeRequired: 'Il codice certificato è obbligatorio per questa competenza',
+  RS.violationSoftNeedsReference:
+      'Una prenotazione provvisoria richiede un progetto o un’opportunità',
+  RS.violationCertCodeRequired:
+      'Il codice certificato è obbligatorio per questa competenza',
   RS.addAllocation: 'Nuova allocazione',
   RS.allocationFormTitle: 'Nuova allocazione',
   RS.allocationEditTitle: 'Modifica allocazione',
@@ -303,7 +307,8 @@ const Map<RS, String> _it = <RS, String>{
   RS.cancelAction: 'Annulla',
   RS.deleteAction: 'Elimina',
   RS.deleteAllocationTitle: 'Eliminare l’allocazione?',
-  RS.deleteAllocationBody: 'L’allocazione di {name} verrà eliminata e la capacità liberata.',
+  RS.deleteAllocationBody:
+      'L’allocazione di {name} verrà eliminata e la capacità liberata.',
   RS.allocationCreated: 'Allocazione creata',
   RS.allocationUpdated: 'Allocazione aggiornata',
   RS.allocationDeleted: 'Allocazione eliminata',
@@ -323,7 +328,8 @@ const Map<RS, String> _it = <RS, String>{
   RS.issueProjectRequired: 'Una prenotazione confermata richiede un progetto',
   RS.issueReferenceRequired: 'Scegli un progetto o indica un’opportunità',
   RS.issueInvalidOpportunity: 'L’ID dell’opportunità non è valido',
-  RS.issueSplitDate: 'La data di divisione deve cadere dentro il periodo, dopo l’inizio',
+  RS.issueSplitDate:
+      'La data di divisione deve cadere dentro il periodo, dopo l’inizio',
   RS.issueShiftDays: 'Indica un numero di giorni diverso da zero',
   RS.issueNothingChanged: 'Nessuna modifica da applicare',
   RS.pickProjectTitle: 'Scegli un progetto',
@@ -331,7 +337,8 @@ const Map<RS, String> _it = <RS, String>{
   RS.noProjects: 'Nessun progetto trovato',
   RS.projectIdManual: 'ID progetto',
   RS.useProjectId: 'Usa questo ID',
-  RS.projectListUnavailable: 'Elenco progetti non disponibile: inserisci l’ID del progetto',
+  RS.projectListUnavailable:
+      'Elenco progetti non disponibile: inserisci l’ID del progetto',
   RS.issueInvalidProjectId: 'L’ID del progetto non è valido',
   RS.tabSetup: 'Impostazioni',
   RS.setupSkills: 'Tassonomia competenze',
@@ -476,12 +483,16 @@ const Map<RS, String> _en = <RS, String>{
   RS.violationInvalidPeriod: 'Invalid period',
   RS.violationNoWorkingDays: 'No working days in the period',
   RS.violationHardNeedsProject: 'A commitment needs a project',
-  RS.violationSkillCertificate: 'The certificate required by the skill is not valid',
-  RS.violationEmployeeNotFound: 'Employee not found or without an active contract',
+  RS.violationSkillCertificate:
+      'The certificate required by the skill is not valid',
+  RS.violationEmployeeNotFound:
+      'Employee not found or without an active contract',
   RS.violationWbsNotInProject: 'The WBS node does not belong to the project',
   RS.violationOpportunityNotOpen: 'The opportunity is not open',
-  RS.violationSoftNeedsReference: 'A tentative booking needs a project or an opportunity',
-  RS.violationCertCodeRequired: 'The certificate code is required for this skill',
+  RS.violationSoftNeedsReference:
+      'A tentative booking needs a project or an opportunity',
+  RS.violationCertCodeRequired:
+      'The certificate code is required for this skill',
   RS.addAllocation: 'New allocation',
   RS.allocationFormTitle: 'New allocation',
   RS.allocationEditTitle: 'Edit allocation',
@@ -500,7 +511,8 @@ const Map<RS, String> _en = <RS, String>{
   RS.cancelAction: 'Cancel',
   RS.deleteAction: 'Delete',
   RS.deleteAllocationTitle: 'Delete the allocation?',
-  RS.deleteAllocationBody: 'The allocation of {name} will be deleted and its capacity freed.',
+  RS.deleteAllocationBody:
+      'The allocation of {name} will be deleted and its capacity freed.',
   RS.allocationCreated: 'Allocation created',
   RS.allocationUpdated: 'Allocation updated',
   RS.allocationDeleted: 'Allocation deleted',
@@ -520,7 +532,8 @@ const Map<RS, String> _en = <RS, String>{
   RS.issueProjectRequired: 'A committed booking needs a project',
   RS.issueReferenceRequired: 'Choose a project or enter an opportunity',
   RS.issueInvalidOpportunity: 'The opportunity ID is not valid',
-  RS.issueSplitDate: 'The split date must fall inside the period, after its start',
+  RS.issueSplitDate:
+      'The split date must fall inside the period, after its start',
   RS.issueShiftDays: 'Enter a number of days other than zero',
   RS.issueNothingChanged: 'Nothing to change',
   RS.pickProjectTitle: 'Choose a project',
@@ -620,7 +633,8 @@ const Map<RS, String> _de = <RS, String>{
   RS.hardBadge: 'Verbindlich',
   RS.convertToHard: 'Verbindlich machen',
   RS.convertDone: 'Zuweisung verbindlich',
-  RS.convertNeedsProject: 'Beim Verbindlichmachen wird nach dem Projekt gefragt',
+  RS.convertNeedsProject:
+      'Beim Verbindlichmachen wird nach dem Projekt gefragt',
   RS.moveForward: '+1 Woche',
   RS.moveBack: '-1 Woche',
   RS.moveDone: 'Zuweisung verschoben',
@@ -630,7 +644,8 @@ const Map<RS, String> _de = <RS, String>{
   RS.internal: 'Intern',
   RS.overloadedBooking: 'Überlastet bis {n} %',
   RS.actionWarnings: 'Achtung',
-  RS.candidatesIntro: 'Finden Sie, wer eine Rolle im gewählten Zeitraum übernehmen kann',
+  RS.candidatesIntro:
+      'Finden Sie, wer eine Rolle im gewählten Zeitraum übernehmen kann',
   RS.roleSkill: 'Benötigte Fähigkeit',
   RS.minLevel: 'Mindestniveau',
   RS.period: 'Zeitraum',
@@ -673,12 +688,16 @@ const Map<RS, String> _de = <RS, String>{
   RS.violationInvalidPeriod: 'Ungültiger Zeitraum',
   RS.violationNoWorkingDays: 'Keine Arbeitstage im Zeitraum',
   RS.violationHardNeedsProject: 'Eine Zusage braucht ein Projekt',
-  RS.violationSkillCertificate: 'Das für die Fähigkeit nötige Zertifikat ist nicht gültig',
-  RS.violationEmployeeNotFound: 'Mitarbeiter nicht gefunden oder ohne aktiven Vertrag',
+  RS.violationSkillCertificate:
+      'Das für die Fähigkeit nötige Zertifikat ist nicht gültig',
+  RS.violationEmployeeNotFound:
+      'Mitarbeiter nicht gefunden oder ohne aktiven Vertrag',
   RS.violationWbsNotInProject: 'Der PSP-Knoten gehört nicht zum Projekt',
   RS.violationOpportunityNotOpen: 'Die Opportunity ist nicht offen',
-  RS.violationSoftNeedsReference: 'Eine vorläufige Buchung braucht ein Projekt oder eine Opportunity',
-  RS.violationCertCodeRequired: 'Für diese Fähigkeit ist der Zertifikatscode erforderlich',
+  RS.violationSoftNeedsReference:
+      'Eine vorläufige Buchung braucht ein Projekt oder eine Opportunity',
+  RS.violationCertCodeRequired:
+      'Für diese Fähigkeit ist der Zertifikatscode erforderlich',
   RS.addAllocation: 'Neue Zuweisung',
   RS.allocationFormTitle: 'Neue Zuweisung',
   RS.allocationEditTitle: 'Zuweisung bearbeiten',
@@ -697,7 +716,8 @@ const Map<RS, String> _de = <RS, String>{
   RS.cancelAction: 'Abbrechen',
   RS.deleteAction: 'Löschen',
   RS.deleteAllocationTitle: 'Zuweisung löschen?',
-  RS.deleteAllocationBody: 'Die Zuweisung von {name} wird gelöscht und die Kapazität freigegeben.',
+  RS.deleteAllocationBody:
+      'Die Zuweisung von {name} wird gelöscht und die Kapazität freigegeben.',
   RS.allocationCreated: 'Zuweisung erstellt',
   RS.allocationUpdated: 'Zuweisung aktualisiert',
   RS.allocationDeleted: 'Zuweisung gelöscht',
@@ -717,7 +737,8 @@ const Map<RS, String> _de = <RS, String>{
   RS.issueProjectRequired: 'Eine verbindliche Buchung braucht ein Projekt',
   RS.issueReferenceRequired: 'Projekt wählen oder Opportunity angeben',
   RS.issueInvalidOpportunity: 'Die Opportunity-ID ist ungültig',
-  RS.issueSplitDate: 'Das Teilungsdatum muss im Zeitraum nach dem Beginn liegen',
+  RS.issueSplitDate:
+      'Das Teilungsdatum muss im Zeitraum nach dem Beginn liegen',
   RS.issueShiftDays: 'Anzahl Tage ungleich null angeben',
   RS.issueNothingChanged: 'Keine Änderung anzuwenden',
   RS.pickProjectTitle: 'Projekt wählen',
@@ -725,7 +746,8 @@ const Map<RS, String> _de = <RS, String>{
   RS.noProjects: 'Kein Projekt gefunden',
   RS.projectIdManual: 'Projekt-ID',
   RS.useProjectId: 'Diese ID verwenden',
-  RS.projectListUnavailable: 'Projektliste nicht verfügbar: Projekt-ID eingeben',
+  RS.projectListUnavailable:
+      'Projektliste nicht verfügbar: Projekt-ID eingeben',
   RS.issueInvalidProjectId: 'Die Projekt-ID ist ungültig',
   RS.tabSetup: 'Einstellungen',
   RS.setupSkills: 'Fähigkeiten-Taxonomie',
@@ -870,12 +892,15 @@ const Map<RS, String> _fr = <RS, String>{
   RS.violationInvalidPeriod: 'Période invalide',
   RS.violationNoWorkingDays: 'Aucun jour ouvré dans la période',
   RS.violationHardNeedsProject: 'Une confirmation nécessite un projet',
-  RS.violationSkillCertificate: 'Le certificat requis par la compétence n’est pas valide',
+  RS.violationSkillCertificate:
+      'Le certificat requis par la compétence n’est pas valide',
   RS.violationEmployeeNotFound: 'Employé introuvable ou sans contrat actif',
   RS.violationWbsNotInProject: 'Le nœud WBS n’appartient pas au projet',
   RS.violationOpportunityNotOpen: 'L’opportunité n’est pas ouverte',
-  RS.violationSoftNeedsReference: 'Une réservation provisoire nécessite un projet ou une opportunité',
-  RS.violationCertCodeRequired: 'Le code du certificat est obligatoire pour cette compétence',
+  RS.violationSoftNeedsReference:
+      'Une réservation provisoire nécessite un projet ou une opportunité',
+  RS.violationCertCodeRequired:
+      'Le code du certificat est obligatoire pour cette compétence',
   RS.addAllocation: 'Nouvelle affectation',
   RS.allocationFormTitle: 'Nouvelle affectation',
   RS.allocationEditTitle: 'Modifier l’affectation',
@@ -894,7 +919,8 @@ const Map<RS, String> _fr = <RS, String>{
   RS.cancelAction: 'Annuler',
   RS.deleteAction: 'Supprimer',
   RS.deleteAllocationTitle: 'Supprimer l’affectation ?',
-  RS.deleteAllocationBody: 'L’affectation de {name} sera supprimée et sa capacité libérée.',
+  RS.deleteAllocationBody:
+      'L’affectation de {name} sera supprimée et sa capacité libérée.',
   RS.allocationCreated: 'Affectation créée',
   RS.allocationUpdated: 'Affectation mise à jour',
   RS.allocationDeleted: 'Affectation supprimée',
@@ -910,11 +936,13 @@ const Map<RS, String> _fr = <RS, String>{
   RS.applyChange: 'Appliquer',
   RS.noEmployees: 'Aucun employé disponible',
   RS.issueEmployeeRequired: 'Choisissez un employé',
-  RS.issueInvalidHours: 'Les heures par jour doivent être comprises entre 0 et 24',
+  RS.issueInvalidHours:
+      'Les heures par jour doivent être comprises entre 0 et 24',
   RS.issueProjectRequired: 'Une réservation confirmée nécessite un projet',
   RS.issueReferenceRequired: 'Choisissez un projet ou indiquez une opportunité',
   RS.issueInvalidOpportunity: 'L’ID de l’opportunité n’est pas valide',
-  RS.issueSplitDate: 'La date de scission doit tomber dans la période, après son début',
+  RS.issueSplitDate:
+      'La date de scission doit tomber dans la période, après son début',
   RS.issueShiftDays: 'Indiquez un nombre de jours différent de zéro',
   RS.issueNothingChanged: 'Aucune modification à appliquer',
   RS.pickProjectTitle: 'Choisir un projet',
@@ -922,7 +950,8 @@ const Map<RS, String> _fr = <RS, String>{
   RS.noProjects: 'Aucun projet trouvé',
   RS.projectIdManual: 'ID du projet',
   RS.useProjectId: 'Utiliser cet ID',
-  RS.projectListUnavailable: 'Liste des projets indisponible : saisissez l’ID du projet',
+  RS.projectListUnavailable:
+      'Liste des projets indisponible : saisissez l’ID du projet',
   RS.issueInvalidProjectId: 'L’ID du projet n’est pas valide',
   RS.tabSetup: 'Réglages',
   RS.setupSkills: 'Taxonomie des compétences',
@@ -1000,13 +1029,12 @@ class ResourcePlanningStrings {
 
   final String languageCode;
 
-  String get _language => languageCode.split(RegExp('[-_]')).first.toLowerCase();
+  String get _language =>
+      languageCode.split(RegExp('[-_]')).first.toLowerCase();
 
   String call(RS key, {Map<String, Object> params = const <String, Object>{}}) {
     final String template =
-        (resourcePlanningLocaleTables[_language] ?? _en)[key] ??
-        _en[key] ??
-        '';
+        (resourcePlanningLocaleTables[_language] ?? _en)[key] ?? _en[key] ?? '';
     return params.entries.fold<String>(
       template,
       (String text, MapEntry<String, Object> p) =>

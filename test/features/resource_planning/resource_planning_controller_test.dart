@@ -37,33 +37,39 @@ void main() {
   });
 
   group('capacity', () {
-    test('loads eight weeks starting from the Monday of the current week', () async {
-      await container.read(capacityProvider.notifier).load();
+    test(
+      'loads eight weeks starting from the Monday of the current week',
+      () async {
+        await container.read(capacityProvider.notifier).load();
 
-      final PlanningLoad<CapacityHeatmap> state = container.read(
-        capacityProvider,
-      );
-      expect(repo.calls.single, 'heatmap:2030-03-04:2030-04-28');
-      expect(state.data?.rows, hasLength(2));
-      expect(state.loading, isFalse);
-      expect(state.error, isNull);
-    });
+        final PlanningLoad<CapacityHeatmap> state = container.read(
+          capacityProvider,
+        );
+        expect(repo.calls.single, 'heatmap:2030-03-04:2030-04-28');
+        expect(state.data?.rows, hasLength(2));
+        expect(state.loading, isFalse);
+        expect(state.error, isNull);
+      },
+    );
 
-    test('a failure is kept, the previous data survives and forbidden is flagged', () async {
-      final CapacityController c = container.read(capacityProvider.notifier);
-      await c.load();
-      repo.failure = const ResourcePlanningException(
-        ResourcePlanningErrorKind.forbidden,
-      );
+    test(
+      'a failure is kept, the previous data survives and forbidden is flagged',
+      () async {
+        final CapacityController c = container.read(capacityProvider.notifier);
+        await c.load();
+        repo.failure = const ResourcePlanningException(
+          ResourcePlanningErrorKind.forbidden,
+        );
 
-      await c.load();
+        await c.load();
 
-      final PlanningLoad<CapacityHeatmap> state = container.read(
-        capacityProvider,
-      );
-      expect(state.forbidden, isTrue);
-      expect(state.data, isNotNull);
-    });
+        final PlanningLoad<CapacityHeatmap> state = container.read(
+          capacityProvider,
+        );
+        expect(state.forbidden, isTrue);
+        expect(state.data, isNotNull);
+      },
+    );
 
     test('an unexpected exception becomes an unknown failure', () async {
       repo.failure = null;
@@ -111,9 +117,11 @@ void main() {
         fakeAllocation('b', start: '2030-03-11', end: '2030-03-15'),
       ];
       repo.mutationResult = AllocationMutationResult.fromJson(
-        mutationJson(<Map<String, dynamic>>[
-          allocationJson('a', type: 'HardCommitted'),
-        ], overloaded: true, peak: 108),
+        mutationJson(
+          <Map<String, dynamic>>[allocationJson('a', type: 'HardCommitted')],
+          overloaded: true,
+          peak: 108,
+        ),
       );
       final AllocationsController c = container.read(
         allocationsProvider.notifier,
@@ -192,32 +200,35 @@ void main() {
       );
     });
 
-    test('a refused action leaves the agenda untouched and reports the violation', () async {
-      repo.allocationRows = <ResourceAllocation>[fakeAllocation('a')];
-      final AllocationsController c = container.read(
-        allocationsProvider.notifier,
-      );
-      await c.load();
-      repo.failure = const ResourcePlanningException(
-        ResourcePlanningErrorKind.invalid,
-        violations: <ApiCode>[ApiCode('already_hard_committed')],
-      );
-      repo.mutationResult = null;
+    test(
+      'a refused action leaves the agenda untouched and reports the violation',
+      () async {
+        repo.allocationRows = <ResourceAllocation>[fakeAllocation('a')];
+        final AllocationsController c = container.read(
+          allocationsProvider.notifier,
+        );
+        await c.load();
+        repo.failure = const ResourcePlanningException(
+          ResourcePlanningErrorKind.invalid,
+          violations: <ApiCode>[ApiCode('already_hard_committed')],
+        );
+        repo.mutationResult = null;
 
-      final AllocationActionOutcome outcome = await c.convertToHard(
-        fakeAllocation('a'),
-      );
+        final AllocationActionOutcome outcome = await c.convertToHard(
+          fakeAllocation('a'),
+        );
 
-      expect(outcome.ok, isFalse);
-      expect(outcome.error!.violations.single.code, 'already_hard_committed');
-      expect(
-        container
-            .read(allocationsProvider)
-            .data!
-            .map((ResourceAllocation a) => a.bookingType),
-        <BookingType>[BookingType.softTentative],
-      );
-    });
+        expect(outcome.ok, isFalse);
+        expect(outcome.error!.violations.single.code, 'already_hard_committed');
+        expect(
+          container
+              .read(allocationsProvider)
+              .data!
+              .map((ResourceAllocation a) => a.bookingType),
+          <BookingType>[BookingType.softTentative],
+        );
+      },
+    );
   });
 
   group('candidates', () {

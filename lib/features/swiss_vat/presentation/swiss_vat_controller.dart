@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,9 +27,7 @@ final Provider<DateTime> swissVatNowProvider = Provider<DateTime>(
 );
 
 final Provider<StatementExporter> swissVatExporterProvider =
-    Provider<StatementExporter>(
-      (Ref ref) => const PlatformStatementExporter(),
-    );
+    Provider<StatementExporter>((Ref ref) => const PlatformStatementExporter());
 
 class SwissVatXmlShareResult {
   const SwissVatXmlShareResult.shared(this.fileName)
@@ -352,7 +349,9 @@ class SwissVatController extends Notifier<SwissVatState> {
     }
   }
 
-  Future<SwissVatActionOutcome> createBezugsteuer(BezugsteuerDraft draft) async {
+  Future<SwissVatActionOutcome> createBezugsteuer(
+    BezugsteuerDraft draft,
+  ) async {
     final String? t = _tenantId;
     if (t == null) {
       return const SwissVatActionOutcome(SwissVatActionStatus.rejected);

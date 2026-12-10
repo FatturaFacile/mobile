@@ -217,7 +217,14 @@ class FakeResourcePlanningRepository implements ResourcePlanningRepository {
 
   List<ResourceLookup> resourceRows = <ResourceLookup>[
     ResourceLookup.fromJson(resourceJson('e1', 'Anna Rossi')),
-    ResourceLookup.fromJson(resourceJson('e2', 'Bruno Bianchi', departmentId: 'd2', departmentName: 'Sales')),
+    ResourceLookup.fromJson(
+      resourceJson(
+        'e2',
+        'Bruno Bianchi',
+        departmentId: 'd2',
+        departmentName: 'Sales',
+      ),
+    ),
   ];
   List<ProjectRef> projectRows = <ProjectRef>[];
   List<EmployeeSkillProfile> profileRows = <EmployeeSkillProfile>[];
@@ -361,12 +368,16 @@ class FakeResourcePlanningRepository implements ResourcePlanningRepository {
     }
     return <ProjectRef>[
       for (final ProjectRef p in projectRows)
-        if ((search ?? '').isEmpty || p.label.toLowerCase().contains(search!.toLowerCase())) p,
+        if ((search ?? '').isEmpty ||
+            p.label.toLowerCase().contains(search!.toLowerCase()))
+          p,
     ];
   }
 
   @override
-  Future<AllocationMutationResult> createAllocation(AllocationDraft draft) async {
+  Future<AllocationMutationResult> createAllocation(
+    AllocationDraft draft,
+  ) async {
     calls.add('create');
     createdDrafts.add(draft);
     _maybeFail();
@@ -400,7 +411,9 @@ class FakeResourcePlanningRepository implements ResourcePlanningRepository {
     category: d.category.trim(),
     skillName: d.skillName.trim(),
     requiresCertification: d.requiresCertification,
-    certificationCode: d.requiresCertification ? d.certificationCode?.trim() : null,
+    certificationCode: d.requiresCertification
+        ? d.certificationCode?.trim()
+        : null,
   );
 
   @override
@@ -416,7 +429,8 @@ class FakeResourcePlanningRepository implements ResourcePlanningRepository {
     _maybeFail();
     final Skill skill = skillRows.firstWhere(
       (Skill k) => k.id == draft.skillId,
-      orElse: () => Skill(id: draft.skillId, category: 'x', skillName: draft.skillId),
+      orElse: () =>
+          Skill(id: draft.skillId, category: 'x', skillName: draft.skillId),
     );
     return EmployeeSkillProfile(
       id: 'pr-${draft.skillId}',
@@ -444,7 +458,9 @@ class FakeResourcePlanningRepository implements ResourcePlanningRepository {
   }
 
   @override
-  Future<UtilizationTarget> saveUtilizationTarget(UtilizationTargetDraft draft) async {
+  Future<UtilizationTarget> saveUtilizationTarget(
+    UtilizationTargetDraft draft,
+  ) async {
     calls.add('target-save');
     targetDrafts.add(draft);
     _maybeFail();

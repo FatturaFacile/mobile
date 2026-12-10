@@ -32,9 +32,8 @@ String resourcePlanningErrorMessage(
 }
 
 /// Localized labels in the language of the current request context.
-ResourcePlanningStrings rpStrings(WidgetRef ref) => ResourcePlanningStrings(
-  ref.watch(requestContextProvider).languageCode,
-);
+ResourcePlanningStrings rpStrings(WidgetRef ref) =>
+    ResourcePlanningStrings(ref.watch(requestContextProvider).languageCode);
 
 FfColors rpColors(BuildContext context) =>
     Theme.of(context).extension<FfColors>() ?? FfColors.light;
@@ -65,9 +64,8 @@ Widget rpErrorBox(
 
 /// Shows [message] in a snack bar; [messageKey] lets a test find it.
 void rpSnack(BuildContext context, String message, {Key? messageKey}) {
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(message, key: messageKey)));
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(message, key: messageKey)));
 }
 
 /// Asks the user to confirm a destructive action; true when the confirm button was pressed.

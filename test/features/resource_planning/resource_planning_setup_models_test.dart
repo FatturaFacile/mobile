@@ -26,18 +26,23 @@ AllocationDraft draft({
 
 void main() {
   group('isUuid', () {
-    test('accepts a uuid with surrounding spaces and rejects anything else', () {
-      expect(isUuid(uuidA), isTrue);
-      expect(isUuid('  $uuidA '), isTrue);
-      expect(isUuid('p1'), isFalse);
-      expect(isUuid(''), isFalse);
-      expect(isUuid('${uuidA}x'), isFalse);
-    });
+    test(
+      'accepts a uuid with surrounding spaces and rejects anything else',
+      () {
+        expect(isUuid(uuidA), isTrue);
+        expect(isUuid('  $uuidA '), isTrue);
+        expect(isUuid('p1'), isFalse);
+        expect(isUuid(''), isFalse);
+        expect(isUuid('${uuidA}x'), isFalse);
+      },
+    );
   });
 
   group('ResourceLookup and ProjectRef', () {
     test('a resource is parsed with its department and cost center', () {
-      final ResourceLookup r = ResourceLookup.fromJson(resourceJson('e1', 'Anna Rossi'));
+      final ResourceLookup r = ResourceLookup.fromJson(
+        resourceJson('e1', 'Anna Rossi'),
+      );
 
       expect(r.employeeId, 'e1');
       expect(r.fullName, 'Anna Rossi');
@@ -50,11 +55,18 @@ void main() {
 
     test('a project label joins number and name, or is the name alone', () {
       expect(
-        ProjectRef.fromJson(const <String, dynamic>{'id': 'p1', 'name': 'Relaunch', 'project_number': 'P-001'}).label,
+        ProjectRef.fromJson(const <String, dynamic>{
+          'id': 'p1',
+          'name': 'Relaunch',
+          'project_number': 'P-001',
+        }).label,
         'P-001 - Relaunch',
       );
       expect(
-        ProjectRef.fromJson(const <String, dynamic>{'id': 'p1', 'name': 'Relaunch'}).label,
+        ProjectRef.fromJson(const <String, dynamic>{
+          'id': 'p1',
+          'name': 'Relaunch',
+        }).label,
         'Relaunch',
       );
     });
@@ -65,11 +77,19 @@ void main() {
       expect(draft().validate(), isEmpty);
     });
 
-    test('a hard booking needs a project, also when an opportunity is given', () {
-      final List<AllocationDraftIssue> issues = draft(projectId: null, opportunityId: uuidA).validate();
+    test(
+      'a hard booking needs a project, also when an opportunity is given',
+      () {
+        final List<AllocationDraftIssue> issues = draft(
+          projectId: null,
+          opportunityId: uuidA,
+        ).validate();
 
-      expect(issues, <AllocationDraftIssue>[AllocationDraftIssue.projectRequired]);
-    });
+        expect(issues, <AllocationDraftIssue>[
+          AllocationDraftIssue.projectRequired,
+        ]);
+      },
+    );
 
     test('a soft booking needs a project or an opportunity', () {
       expect(
@@ -77,32 +97,54 @@ void main() {
         <AllocationDraftIssue>[AllocationDraftIssue.referenceRequired],
       );
       expect(
-        draft(type: BookingType.softTentative, projectId: null, opportunityId: uuidA).validate(),
+        draft(
+          type: BookingType.softTentative,
+          projectId: null,
+          opportunityId: uuidA,
+        ).validate(),
         isEmpty,
       );
       expect(draft(type: BookingType.softTentative).validate(), isEmpty);
     });
 
     test('a blank project id counts as missing', () {
-      expect(
-        draft(projectId: '  ').validate(),
-        <AllocationDraftIssue>[AllocationDraftIssue.projectRequired],
-      );
+      expect(draft(projectId: '  ').validate(), <AllocationDraftIssue>[
+        AllocationDraftIssue.projectRequired,
+      ]);
     });
 
     test('the opportunity id must be a uuid', () {
       expect(
-        draft(type: BookingType.softTentative, projectId: null, opportunityId: 'o1').validate(),
+        draft(
+          type: BookingType.softTentative,
+          projectId: null,
+          opportunityId: 'o1',
+        ).validate(),
         contains(AllocationDraftIssue.invalidOpportunityId),
       );
     });
 
     test('the employee, the period and the hours are checked', () {
-      expect(draft(employeeId: ' ').validate(), contains(AllocationDraftIssue.employeeRequired));
-      expect(draft(start: '2030-03-08', end: '2030-03-04').validate(), contains(AllocationDraftIssue.invalidPeriod));
-      expect(draft(start: '', end: '').validate(), contains(AllocationDraftIssue.invalidPeriod));
-      expect(draft(hours: 0).validate(), contains(AllocationDraftIssue.invalidHours));
-      expect(draft(hours: 24.5).validate(), contains(AllocationDraftIssue.invalidHours));
+      expect(
+        draft(employeeId: ' ').validate(),
+        contains(AllocationDraftIssue.employeeRequired),
+      );
+      expect(
+        draft(start: '2030-03-08', end: '2030-03-04').validate(),
+        contains(AllocationDraftIssue.invalidPeriod),
+      );
+      expect(
+        draft(start: '', end: '').validate(),
+        contains(AllocationDraftIssue.invalidPeriod),
+      );
+      expect(
+        draft(hours: 0).validate(),
+        contains(AllocationDraftIssue.invalidHours),
+      );
+      expect(
+        draft(hours: 24.5).validate(),
+        contains(AllocationDraftIssue.invalidHours),
+      );
       expect(draft(hours: 24).validate(), isEmpty);
       expect(draft(start: '2030-03-04', end: '2030-03-04').validate(), isEmpty);
     });
@@ -135,39 +177,49 @@ void main() {
       });
     });
 
-    test('toJson leaves out empty notes, blank references and an empty skill list', () {
-      final Map<String, dynamic> json = const AllocationDraft(
-        employeeId: 'e1',
-        bookingType: BookingType.hardCommitted,
-        startDate: '2030-03-04',
-        endDate: '2030-03-08',
-        allocatedHoursPerDay: 8,
-        projectId: 'p1',
-        opportunityId: ' ',
-        notes: ' ',
-      ).toJson();
+    test(
+      'toJson leaves out empty notes, blank references and an empty skill list',
+      () {
+        final Map<String, dynamic> json = const AllocationDraft(
+          employeeId: 'e1',
+          bookingType: BookingType.hardCommitted,
+          startDate: '2030-03-04',
+          endDate: '2030-03-08',
+          allocatedHoursPerDay: 8,
+          projectId: 'p1',
+          opportunityId: ' ',
+          notes: ' ',
+        ).toJson();
 
-      expect(json.containsKey('crm_opportunity_id'), isFalse);
-      expect(json.containsKey('notes'), isFalse);
-      expect(json.containsKey('required_skill_ids'), isFalse);
-      expect(json['project_id'], 'p1');
-      expect(json['booking_type'], 'HardCommitted');
-      expect(json['is_billable'], isTrue);
-      expect(json['allow_overload'], isTrue);
-    });
+        expect(json.containsKey('crm_opportunity_id'), isFalse);
+        expect(json.containsKey('notes'), isFalse);
+        expect(json.containsKey('required_skill_ids'), isFalse);
+        expect(json['project_id'], 'p1');
+        expect(json['booking_type'], 'HardCommitted');
+        expect(json['is_billable'], isTrue);
+        expect(json['allow_overload'], isTrue);
+      },
+    );
   });
 
   group('SkillDraft', () {
     test('category and name are required', () {
       expect(
         const SkillDraft(category: ' ', skillName: '').validate(),
-        <SkillDraftIssue>[SkillDraftIssue.categoryRequired, SkillDraftIssue.nameRequired],
+        <SkillDraftIssue>[
+          SkillDraftIssue.categoryRequired,
+          SkillDraftIssue.nameRequired,
+        ],
       );
     });
 
     test('a skill that requires a certificate needs its code', () {
       expect(
-        const SkillDraft(category: 'HSE', skillName: 'Forklift', requiresCertification: true).validate(),
+        const SkillDraft(
+          category: 'HSE',
+          skillName: 'Forklift',
+          requiresCertification: true,
+        ).validate(),
         <SkillDraftIssue>[SkillDraftIssue.certificationCodeRequired],
       );
       expect(
@@ -181,30 +233,49 @@ void main() {
       );
     });
 
-    test('the certification code is only sent with a certificate requirement', () {
-      expect(
-        const SkillDraft(category: 'Eng', skillName: 'Flutter', certificationCode: 'X').toJson(),
-        <String, dynamic>{'category': 'Eng', 'skill_name': 'Flutter', 'requires_certification': false},
-      );
-      expect(
-        const SkillDraft(
-          category: ' HSE ',
-          skillName: ' Forklift ',
-          requiresCertification: true,
-          certificationCode: ' FORK ',
-        ).toJson(),
-        <String, dynamic>{
-          'category': 'HSE',
-          'skill_name': 'Forklift',
-          'requires_certification': true,
-          'certification_code': 'FORK',
-        },
-      );
-    });
+    test(
+      'the certification code is only sent with a certificate requirement',
+      () {
+        expect(
+          const SkillDraft(
+            category: 'Eng',
+            skillName: 'Flutter',
+            certificationCode: 'X',
+          ).toJson(),
+          <String, dynamic>{
+            'category': 'Eng',
+            'skill_name': 'Flutter',
+            'requires_certification': false,
+          },
+        );
+        expect(
+          const SkillDraft(
+            category: ' HSE ',
+            skillName: ' Forklift ',
+            requiresCertification: true,
+            certificationCode: ' FORK ',
+          ).toJson(),
+          <String, dynamic>{
+            'category': 'HSE',
+            'skill_name': 'Forklift',
+            'requires_certification': true,
+            'certification_code': 'FORK',
+          },
+        );
+      },
+    );
 
     test('a draft can be started from an existing skill', () {
       final SkillDraft d = SkillDraft.fromSkill(
-        Skill.fromJson(skillJson('s1', 'Forklift', category: 'HSE', cert: true, code: 'FORK')),
+        Skill.fromJson(
+          skillJson(
+            's1',
+            'Forklift',
+            category: 'HSE',
+            cert: true,
+            code: 'FORK',
+          ),
+        ),
       );
 
       expect(d.category, 'HSE');
@@ -216,21 +287,47 @@ void main() {
   group('SkillProfileDraft', () {
     test('employee, skill and a level from 1 to 5 are required', () {
       expect(
-        const SkillProfileDraft(employeeId: '', skillId: '', proficiencyLevel: 0).validate(),
+        const SkillProfileDraft(
+          employeeId: '',
+          skillId: '',
+          proficiencyLevel: 0,
+        ).validate(),
         <SkillProfileDraftIssue>[
           SkillProfileDraftIssue.employeeRequired,
           SkillProfileDraftIssue.skillRequired,
           SkillProfileDraftIssue.invalidLevel,
         ],
       );
-      expect(const SkillProfileDraft(employeeId: 'e', skillId: 's', proficiencyLevel: 6).validate(), isNotEmpty);
-      expect(const SkillProfileDraft(employeeId: 'e', skillId: 's', proficiencyLevel: 5).validate(), isEmpty);
+      expect(
+        const SkillProfileDraft(
+          employeeId: 'e',
+          skillId: 's',
+          proficiencyLevel: 6,
+        ).validate(),
+        isNotEmpty,
+      );
+      expect(
+        const SkillProfileDraft(
+          employeeId: 'e',
+          skillId: 's',
+          proficiencyLevel: 5,
+        ).validate(),
+        isEmpty,
+      );
     });
 
     test('the expiry date is sent only when set', () {
       expect(
-        const SkillProfileDraft(employeeId: 'e', skillId: 's', proficiencyLevel: 3).toJson(),
-        <String, dynamic>{'employee_id': 'e', 'skill_id': 's', 'proficiency_level': 3},
+        const SkillProfileDraft(
+          employeeId: 'e',
+          skillId: 's',
+          proficiencyLevel: 3,
+        ).toJson(),
+        <String, dynamic>{
+          'employee_id': 'e',
+          'skill_id': 's',
+          'proficiency_level': 3,
+        },
       );
       expect(
         const SkillProfileDraft(
@@ -245,67 +342,97 @@ void main() {
   });
 
   group('utilization targets', () {
-    test('a target without department and cost center is the tenant default', () {
-      expect(
-        UtilizationTarget.fromJson(const <String, dynamic>{'id': 't1', 'department_id': null, 'cost_center_id': null, 'target_percent': 70}).isDefault,
-        isTrue,
-      );
-      final UtilizationTarget dept = UtilizationTarget.fromJson(const <String, dynamic>{
-        'id': 't2',
-        'department_id': 'd1',
-        'target_percent': '65.5',
-      });
-      expect(dept.isDefault, isFalse);
-      expect(dept.targetPercent, 65.5);
-    });
+    test(
+      'a target without department and cost center is the tenant default',
+      () {
+        expect(
+          UtilizationTarget.fromJson(const <String, dynamic>{
+            'id': 't1',
+            'department_id': null,
+            'cost_center_id': null,
+            'target_percent': 70,
+          }).isDefault,
+          isTrue,
+        );
+        final UtilizationTarget dept = UtilizationTarget.fromJson(
+          const <String, dynamic>{
+            'id': 't2',
+            'department_id': 'd1',
+            'target_percent': '65.5',
+          },
+        );
+        expect(dept.isDefault, isFalse);
+        expect(dept.targetPercent, 65.5);
+      },
+    );
 
     test('a draft is valid between 0 and 100 and for one scope only', () {
       expect(const UtilizationTargetDraft(targetPercent: 0).isValid, isTrue);
       expect(const UtilizationTargetDraft(targetPercent: 100).isValid, isTrue);
-      expect(const UtilizationTargetDraft(targetPercent: 100.5).isValid, isFalse);
+      expect(
+        const UtilizationTargetDraft(targetPercent: 100.5).isValid,
+        isFalse,
+      );
       expect(const UtilizationTargetDraft(targetPercent: -1).isValid, isFalse);
       expect(
-        const UtilizationTargetDraft(targetPercent: 50, departmentId: 'd', costCenterId: 'c').isValid,
+        const UtilizationTargetDraft(
+          targetPercent: 50,
+          departmentId: 'd',
+          costCenterId: 'c',
+        ).isValid,
         isFalse,
       );
     });
 
     test('toJson sends the scope ids that are set', () {
-      expect(const UtilizationTargetDraft(targetPercent: 70).toJson(), <String, dynamic>{'target_percent': 70.0});
       expect(
-        const UtilizationTargetDraft(targetPercent: 70, departmentId: 'd1').toJson(),
+        const UtilizationTargetDraft(targetPercent: 70).toJson(),
+        <String, dynamic>{'target_percent': 70.0},
+      );
+      expect(
+        const UtilizationTargetDraft(
+          targetPercent: 70,
+          departmentId: 'd1',
+        ).toJson(),
         <String, dynamic>{'department_id': 'd1', 'target_percent': 70.0},
       );
     });
   });
 
   group('local holidays', () {
-    test('a holiday is parsed and shows MM-DD, or the full date for a one-off', () {
-      final LocalHoliday yearly = LocalHoliday.fromJson(const <String, dynamic>{
-        'id': 'h1',
-        'country': 'CH',
-        'region_code': 'TI',
-        'month': 3,
-        'day': 19,
-        'year': null,
-        'name': 'San Giuseppe',
-        'day_fraction': 1,
-      });
-      final LocalHoliday oneOff = LocalHoliday.fromJson(const <String, dynamic>{
-        'id': 'h2',
-        'country': 'IT',
-        'month': 12,
-        'day': 24,
-        'year': 2030,
-        'name': 'Closing',
-        'day_fraction': 0.5,
-      });
+    test(
+      'a holiday is parsed and shows MM-DD, or the full date for a one-off',
+      () {
+        final LocalHoliday yearly = LocalHoliday.fromJson(
+          const <String, dynamic>{
+            'id': 'h1',
+            'country': 'CH',
+            'region_code': 'TI',
+            'month': 3,
+            'day': 19,
+            'year': null,
+            'name': 'San Giuseppe',
+            'day_fraction': 1,
+          },
+        );
+        final LocalHoliday oneOff = LocalHoliday.fromJson(
+          const <String, dynamic>{
+            'id': 'h2',
+            'country': 'IT',
+            'month': 12,
+            'day': 24,
+            'year': 2030,
+            'name': 'Closing',
+            'day_fraction': 0.5,
+          },
+        );
 
-      expect(yearly.dateLabel, '03-19');
-      expect(yearly.regionCode, 'TI');
-      expect(oneOff.dateLabel, '2030-12-24');
-      expect(oneOff.dayFraction, 0.5);
-    });
+        expect(yearly.dateLabel, '03-19');
+        expect(yearly.regionCode, 'TI');
+        expect(oneOff.dateLabel, '2030-12-24');
+        expect(oneOff.dayFraction, 0.5);
+      },
+    );
 
     LocalHolidayDraft holiday({
       String country = 'CH',
@@ -314,49 +441,76 @@ void main() {
       int? year,
       String name = 'San Giuseppe',
       double fraction = 1,
-    }) => LocalHolidayDraft(country: country, month: month, day: day, year: year, name: name, dayFraction: fraction);
+    }) => LocalHolidayDraft(
+      country: country,
+      month: month,
+      day: day,
+      year: year,
+      name: name,
+      dayFraction: fraction,
+    );
 
     test('a valid draft has no issue', () {
       expect(holiday().validate(), isEmpty);
     });
 
     test('name, country, date and fraction are checked', () {
-      expect(holiday(name: ' ').validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.nameRequired]);
-      expect(holiday(country: 'DE').validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidCountry]);
-      expect(holiday(month: 13).validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidDate]);
-      expect(holiday(day: 0).validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidDate]);
-      expect(holiday(month: 4, day: 31).validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidDate]);
-      expect(holiday(fraction: 0).validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidFraction]);
-      expect(holiday(fraction: 1.5).validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidFraction]);
+      expect(holiday(name: ' ').validate(), <LocalHolidayDraftIssue>[
+        LocalHolidayDraftIssue.nameRequired,
+      ]);
+      expect(holiday(country: 'DE').validate(), <LocalHolidayDraftIssue>[
+        LocalHolidayDraftIssue.invalidCountry,
+      ]);
+      expect(holiday(month: 13).validate(), <LocalHolidayDraftIssue>[
+        LocalHolidayDraftIssue.invalidDate,
+      ]);
+      expect(holiday(day: 0).validate(), <LocalHolidayDraftIssue>[
+        LocalHolidayDraftIssue.invalidDate,
+      ]);
+      expect(holiday(month: 4, day: 31).validate(), <LocalHolidayDraftIssue>[
+        LocalHolidayDraftIssue.invalidDate,
+      ]);
+      expect(holiday(fraction: 0).validate(), <LocalHolidayDraftIssue>[
+        LocalHolidayDraftIssue.invalidFraction,
+      ]);
+      expect(holiday(fraction: 1.5).validate(), <LocalHolidayDraftIssue>[
+        LocalHolidayDraftIssue.invalidFraction,
+      ]);
     });
 
     test('29 February is valid every year, but only in a leap year when the year is given', () {
       expect(holiday(month: 2, day: 29).validate(), isEmpty);
       expect(holiday(month: 2, day: 29, year: 2028).validate(), isEmpty);
-      expect(holiday(month: 2, day: 29, year: 2030).validate(), <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidDate]);
-    });
-
-    test('toJson trims the text and leaves out the empty region and municipality', () {
       expect(
-        const LocalHolidayDraft(
-          country: 'CH',
-          regionCode: ' ',
-          municipality: ' Lugano ',
-          month: 3,
-          day: 19,
-          name: ' San Giuseppe ',
-          dayFraction: 0.5,
-        ).toJson(),
-        <String, dynamic>{
-          'country': 'CH',
-          'municipality': 'Lugano',
-          'month': 3,
-          'day': 19,
-          'name': 'San Giuseppe',
-          'day_fraction': 0.5,
-        },
+        holiday(month: 2, day: 29, year: 2030).validate(),
+        <LocalHolidayDraftIssue>[LocalHolidayDraftIssue.invalidDate],
       );
     });
+
+    test(
+      'toJson trims the text and leaves out the empty region and municipality',
+      () {
+        expect(
+          const LocalHolidayDraft(
+            country: 'CH',
+            regionCode: ' ',
+            municipality: ' Lugano ',
+            month: 3,
+            day: 19,
+            name: ' San Giuseppe ',
+            dayFraction: 0.5,
+          ).toJson(),
+          <String, dynamic>{
+            'country': 'CH',
+            'municipality': 'Lugano',
+            'month': 3,
+            'day': 19,
+            'name': 'San Giuseppe',
+            'day_fraction': 0.5,
+          },
+        );
+      },
+    );
   });
 
   group('strings of the setup screens', () {
@@ -364,26 +518,46 @@ void main() {
       const ResourcePlanningStrings s = ResourcePlanningStrings('en');
 
       expect(s.violation('employee_not_found'), isNot('employee_not_found'));
-      expect(s.violation('wbs_node_not_in_project'), isNot('wbs_node_not_in_project'));
-      expect(s.violation('opportunity_not_open'), isNot('opportunity_not_open'));
-      expect(s.violation('soft_booking_requires_reference'), isNot('soft_booking_requires_reference'));
-      expect(s.violation('certification_code_required'), isNot('certification_code_required'));
+      expect(
+        s.violation('wbs_node_not_in_project'),
+        isNot('wbs_node_not_in_project'),
+      );
+      expect(
+        s.violation('opportunity_not_open'),
+        isNot('opportunity_not_open'),
+      );
+      expect(
+        s.violation('soft_booking_requires_reference'),
+        isNot('soft_booking_requires_reference'),
+      );
+      expect(
+        s.violation('certification_code_required'),
+        isNot('certification_code_required'),
+      );
       expect(s.violation('skill_missing'), 'Skill missing');
       expect(s.violation('certificate_expired'), 'Certificate expired');
     });
 
-    test('the parameterized setup labels keep their placeholder in every locale', () {
-      for (final MapEntry<String, Map<RS, String>> table in resourcePlanningLocaleTables.entries) {
-        for (final RS key in <RS>[
-          RS.deleteAllocationBody,
-          RS.deleteSkillBody,
-          RS.deleteProfileBody,
-          RS.deleteHolidayBody,
-        ]) {
-          expect(table.value[key], contains('{name}'), reason: '${table.key} ${key.name}');
+    test(
+      'the parameterized setup labels keep their placeholder in every locale',
+      () {
+        for (final MapEntry<String, Map<RS, String>> table
+            in resourcePlanningLocaleTables.entries) {
+          for (final RS key in <RS>[
+            RS.deleteAllocationBody,
+            RS.deleteSkillBody,
+            RS.deleteProfileBody,
+            RS.deleteHolidayBody,
+          ]) {
+            expect(
+              table.value[key],
+              contains('{name}'),
+              reason: '${table.key} ${key.name}',
+            );
+          }
         }
-      }
-    });
+      },
+    );
 
     test('the setup labels are translated in German', () {
       const ResourcePlanningStrings de = ResourcePlanningStrings('de-CH');
@@ -411,7 +585,10 @@ void main() {
       expect(
         resourcePlanningErrorMessage(
           s,
-          const ResourcePlanningException(ResourcePlanningErrorKind.invalid, detail: 'server says no'),
+          const ResourcePlanningException(
+            ResourcePlanningErrorKind.invalid,
+            detail: 'server says no',
+          ),
         ),
         'server says no',
       );

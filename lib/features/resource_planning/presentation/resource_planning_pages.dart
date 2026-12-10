@@ -43,9 +43,8 @@ String _hours(double v) =>
 FfColors _colors(BuildContext context) =>
     Theme.of(context).extension<FfColors>() ?? FfColors.light;
 
-ResourcePlanningStrings _strings(WidgetRef ref) => ResourcePlanningStrings(
-  ref.watch(requestContextProvider).languageCode,
-);
+ResourcePlanningStrings _strings(WidgetRef ref) =>
+    ResourcePlanningStrings(ref.watch(requestContextProvider).languageCode);
 
 /// Entry point: capacity saturation, allocation agenda, candidate suggestions and billable utilization.
 class ResourcePlanningHomePage extends ConsumerWidget {
@@ -298,10 +297,7 @@ class _HeatmapRowCard extends StatelessWidget {
               ],
             ),
             if (row.departmentName != null)
-              Text(
-                row.departmentName!,
-                style: TextStyle(color: c.textMuted),
-              ),
+              Text(row.departmentName!, style: TextStyle(color: c.textMuted)),
             const SizedBox(height: FfSpace.space2),
             Wrap(
               spacing: FfSpace.space1,
@@ -359,10 +355,7 @@ class _CellChip extends StatelessWidget {
         ),
         child: Column(
           children: <Widget>[
-            Text(
-              period,
-              style: TextStyle(fontSize: 10, color: c.textMuted),
-            ),
+            Text(period, style: TextStyle(fontSize: 10, color: c.textMuted)),
             Text(
               cell.band == SaturationBand.none ? '-' : _pct(cell.loadPercent),
               style: TextStyle(
@@ -390,9 +383,7 @@ class _AllocationsTabState extends ConsumerState<AllocationsTab> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(
-      () => ref.read(allocationsProvider.notifier).load(),
-    );
+    Future<void>.microtask(() => ref.read(allocationsProvider.notifier).load());
   }
 
   Future<void> _run(
@@ -438,9 +429,8 @@ class _AllocationsTabState extends ConsumerState<AllocationsTab> {
     );
   }
 
-  Future<void> _openForm(Widget page) => Navigator.of(
-    context,
-  ).push<bool>(MaterialPageRoute<bool>(builder: (BuildContext _) => page));
+  Future<void> _openForm(Widget page) => Navigator.of(context)
+      .push<bool>(MaterialPageRoute<bool>(builder: (BuildContext _) => page));
 
   @override
   Widget build(BuildContext context) {
@@ -883,7 +873,9 @@ class _UtilizationTabState extends ConsumerState<UtilizationTab> {
   @override
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = _strings(ref);
-    final PlanningLoad<UtilizationReport> state = ref.watch(utilizationProvider);
+    final PlanningLoad<UtilizationReport> state = ref.watch(
+      utilizationProvider,
+    );
     final UtilizationReport? report = state.data;
     return RefreshIndicator(
       onRefresh: () =>

@@ -976,11 +976,15 @@ class AllocationDraft {
     final String opportunity = opportunityId?.trim() ?? '';
     return <AllocationDraftIssue>[
       if (employeeId.trim().isEmpty) AllocationDraftIssue.employeeRequired,
-      if (startDate.isEmpty || endDate.isEmpty || endDate.compareTo(startDate) < 0)
+      if (startDate.isEmpty ||
+          endDate.isEmpty ||
+          endDate.compareTo(startDate) < 0)
         AllocationDraftIssue.invalidPeriod,
-      if (allocatedHoursPerDay <= 0 || allocatedHoursPerDay > maxAllocationHoursPerDay)
+      if (allocatedHoursPerDay <= 0 ||
+          allocatedHoursPerDay > maxAllocationHoursPerDay)
         AllocationDraftIssue.invalidHours,
-      if (!bookingType.isSoft && !hasProject) AllocationDraftIssue.projectRequired,
+      if (!bookingType.isSoft && !hasProject)
+        AllocationDraftIssue.projectRequired,
       if (bookingType.isSoft && !hasProject && opportunity.isEmpty)
         AllocationDraftIssue.referenceRequired,
       if (opportunity.isNotEmpty && !isUuid(opportunity))
@@ -989,7 +993,9 @@ class AllocationDraft {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-    'project_id': ?(projectId == null || projectId!.trim().isEmpty ? null : projectId!.trim()),
+    'project_id': ?(projectId == null || projectId!.trim().isEmpty
+        ? null
+        : projectId!.trim()),
     'wbs_node_id': ?wbsNodeId,
     'employee_id': employeeId,
     'booking_type': bookingType.wire,
@@ -997,7 +1003,8 @@ class AllocationDraft {
     'end_date': endDate,
     'allocated_hours_per_day': allocatedHoursPerDay,
     'is_billable': isBillable,
-    'crm_opportunity_id': ?(opportunityId == null || opportunityId!.trim().isEmpty
+    'crm_opportunity_id':
+        ?(opportunityId == null || opportunityId!.trim().isEmpty
         ? null
         : opportunityId!.trim()),
     'notes': ?(notes == null || notes!.trim().isEmpty ? null : notes!.trim()),
@@ -1007,7 +1014,11 @@ class AllocationDraft {
 }
 
 /// A rule a [SkillDraft] breaks before it is sent.
-enum SkillDraftIssue { categoryRequired, nameRequired, certificationCodeRequired }
+enum SkillDraftIssue {
+  categoryRequired,
+  nameRequired,
+  certificationCodeRequired,
+}
 
 /// Body of `POST /skills` and `PUT /skills/{id}`.
 @immutable
@@ -1042,7 +1053,8 @@ class SkillDraft {
     'category': category.trim(),
     'skill_name': skillName.trim(),
     'requires_certification': requiresCertification,
-    'certification_code': ?(requiresCertification && (certificationCode ?? '').trim().isNotEmpty
+    'certification_code':
+        ?(requiresCertification && (certificationCode ?? '').trim().isNotEmpty
         ? certificationCode!.trim()
         : null),
   };
@@ -1077,7 +1089,8 @@ class SkillProfileDraft {
   List<SkillProfileDraftIssue> validate() => <SkillProfileDraftIssue>[
     if (employeeId.trim().isEmpty) SkillProfileDraftIssue.employeeRequired,
     if (skillId.trim().isEmpty) SkillProfileDraftIssue.skillRequired,
-    if (proficiencyLevel < minProficiencyLevel || proficiencyLevel > maxProficiencyLevel)
+    if (proficiencyLevel < minProficiencyLevel ||
+        proficiencyLevel > maxProficiencyLevel)
       SkillProfileDraftIssue.invalidLevel,
   ];
 
@@ -1192,7 +1205,12 @@ class LocalHoliday {
 }
 
 /// A rule a [LocalHolidayDraft] breaks before it is sent.
-enum LocalHolidayDraftIssue { nameRequired, invalidCountry, invalidDate, invalidFraction }
+enum LocalHolidayDraftIssue {
+  nameRequired,
+  invalidCountry,
+  invalidDate,
+  invalidFraction,
+}
 
 /// Countries the holiday calendars cover.
 const List<String> holidayCountries = <String>['CH', 'IT'];
@@ -1230,15 +1248,19 @@ class LocalHolidayDraft {
         day <= DateTime.utc(checkYear, month + 1, 0).day;
     return <LocalHolidayDraftIssue>[
       if (name.trim().isEmpty) LocalHolidayDraftIssue.nameRequired,
-      if (!holidayCountries.contains(country)) LocalHolidayDraftIssue.invalidCountry,
+      if (!holidayCountries.contains(country))
+        LocalHolidayDraftIssue.invalidCountry,
       if (!validDate) LocalHolidayDraftIssue.invalidDate,
-      if (dayFraction <= 0 || dayFraction > 1) LocalHolidayDraftIssue.invalidFraction,
+      if (dayFraction <= 0 || dayFraction > 1)
+        LocalHolidayDraftIssue.invalidFraction,
     ];
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'country': country,
-    'region_code': ?(regionCode == null || regionCode!.trim().isEmpty ? null : regionCode!.trim()),
+    'region_code': ?(regionCode == null || regionCode!.trim().isEmpty
+        ? null
+        : regionCode!.trim()),
     'municipality': ?(municipality == null || municipality!.trim().isEmpty
         ? null
         : municipality!.trim()),

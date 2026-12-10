@@ -61,11 +61,12 @@ class ResourcePlanningRepositoryImpl implements ResourcePlanningRepository {
 
   @override
   Future<List<Skill>> skills({String? category}) async {
-    final dynamic data = await _get(
-      '$_base/skills',
-      <String, dynamic>{'category': ?category},
-    );
-    return <Skill>[for (final Map<String, dynamic> m in _rows(data)) Skill.fromJson(m)];
+    final dynamic data = await _get('$_base/skills', <String, dynamic>{
+      'category': ?category,
+    });
+    return <Skill>[
+      for (final Map<String, dynamic> m in _rows(data)) Skill.fromJson(m),
+    ];
   }
 
   @override
@@ -137,13 +138,16 @@ class ResourcePlanningRepositoryImpl implements ResourcePlanningRepository {
     String? departmentId,
     List<String> employeeIds = const <String>[],
   }) async {
-    final dynamic data = await _get('$_base/capacity/heatmap', <String, dynamic>{
-      'from': from,
-      'to': to,
-      'granularity': granularity,
-      'department_id': ?departmentId,
-      if (employeeIds.isNotEmpty) 'employee_id[]': employeeIds,
-    });
+    final dynamic data = await _get(
+      '$_base/capacity/heatmap',
+      <String, dynamic>{
+        'from': from,
+        'to': to,
+        'granularity': granularity,
+        'department_id': ?departmentId,
+        if (employeeIds.isNotEmpty) 'employee_id[]': employeeIds,
+      },
+    );
     return CapacityHeatmap.fromJson(_object(data));
   }
 
@@ -165,7 +169,10 @@ class ResourcePlanningRepositoryImpl implements ResourcePlanningRepository {
 
   @override
   Future<List<Candidate>> searchCandidates(CandidateQuery query) async {
-    final dynamic data = await _post('$_base/candidates/search', query.toJson());
+    final dynamic data = await _post(
+      '$_base/candidates/search',
+      query.toJson(),
+    );
     return <Candidate>[
       for (final Map<String, dynamic> m in _rows(data)) Candidate.fromJson(m),
     ];
@@ -273,9 +280,13 @@ class ResourcePlanningRepositoryImpl implements ResourcePlanningRepository {
 
   @override
   Future<List<LocalHoliday>> localHolidays() async {
-    final dynamic data = await _get('$_base/local-holidays', <String, dynamic>{});
+    final dynamic data = await _get(
+      '$_base/local-holidays',
+      <String, dynamic>{},
+    );
     return <LocalHoliday>[
-      for (final Map<String, dynamic> m in _rows(data)) LocalHoliday.fromJson(m),
+      for (final Map<String, dynamic> m in _rows(data))
+        LocalHoliday.fromJson(m),
     ];
   }
 

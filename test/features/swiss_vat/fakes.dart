@@ -103,10 +103,7 @@ class FakeSwissVatRepository implements SwissVatRepository {
       cacheReturns;
 
   @override
-  Future<List<SwissVatReturn>> refreshReturns(
-    String tenantId,
-    int year,
-  ) async {
+  Future<List<SwissVatReturn>> refreshReturns(String tenantId, int year) async {
     _failIfOffline();
     cacheReturns = remoteReturns;
     return remoteReturns;

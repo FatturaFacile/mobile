@@ -39,22 +39,23 @@ TierProgressCard card(
 
 void main() {
   group('TierProgressCard', () {
-    testWidgets('shows the tier, the bar inside the band, the distance and the projected gain', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(host(card('120000')));
+    testWidgets(
+      'shows the tier, the bar inside the band, the distance and the projected gain',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(host(card('120000')));
 
-      expect(textOf(tester, 'rebate-volume'), 'CHF 120,000.00');
-      expect(textOf(tester, 'rebate-accrued'), 'CHF 2,400.00');
-      expect(textOf(tester, 'rebate-current-tier'), '2%');
-      expect(textOf(tester, 'rebate-progress-percent'), '13.33%');
-      expect(textOf(tester, 'rebate-next-tier'), 'CHF 250,000.00 · 3%');
-      expect(textOf(tester, 'rebate-distance'), 'CHF 130,000.00');
-      expect(textOf(tester, 'rebate-projected'), 'CHF 8,000.00');
-      expect(textOf(tester, 'rebate-projected-gain'), '+CHF 5,600.00');
-      expect(barValue(tester), closeTo(0.1333, 0.001));
-      expect(find.byKey(const Key('rebate-top-tier')), findsNothing);
-    });
+        expect(textOf(tester, 'rebate-volume'), 'CHF 120,000.00');
+        expect(textOf(tester, 'rebate-accrued'), 'CHF 2,400.00');
+        expect(textOf(tester, 'rebate-current-tier'), '2%');
+        expect(textOf(tester, 'rebate-progress-percent'), '13.33%');
+        expect(textOf(tester, 'rebate-next-tier'), 'CHF 250,000.00 · 3%');
+        expect(textOf(tester, 'rebate-distance'), 'CHF 130,000.00');
+        expect(textOf(tester, 'rebate-projected'), 'CHF 8,000.00');
+        expect(textOf(tester, 'rebate-projected-gain'), '+CHF 5,600.00');
+        expect(barValue(tester), closeTo(0.1333, 0.001));
+        expect(find.byKey(const Key('rebate-top-tier')), findsNothing);
+      },
+    );
 
     testWidgets('below the first tier it says so and counts down to tier one', (
       WidgetTester tester,
@@ -68,27 +69,31 @@ void main() {
       expect(barValue(tester), closeTo(0.5, 0.001));
     });
 
-    testWidgets('on the top tier there is no distance, only the congratulation', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(host(card('600000')));
+    testWidgets(
+      'on the top tier there is no distance, only the congratulation',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(host(card('600000')));
 
-      expect(textOf(tester, 'rebate-top-tier'), 'Top tier reached');
-      expect(find.byKey(const Key('rebate-distance')), findsNothing);
-      expect(find.byKey(const Key('rebate-next-tier')), findsNothing);
-      expect(find.byKey(const Key('rebate-projected-gain')), findsNothing);
-      expect(textOf(tester, 'rebate-accrued'), 'CHF 25,000.00');
-      expect(barValue(tester), 1.0);
-    });
+        expect(textOf(tester, 'rebate-top-tier'), 'Top tier reached');
+        expect(find.byKey(const Key('rebate-distance')), findsNothing);
+        expect(find.byKey(const Key('rebate-next-tier')), findsNothing);
+        expect(find.byKey(const Key('rebate-projected-gain')), findsNothing);
+        expect(textOf(tester, 'rebate-accrued'), 'CHF 25,000.00');
+        expect(barValue(tester), 1.0);
+      },
+    );
 
-    testWidgets('the incremental mode changes the accrued rebate and the gain', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(host(card('120000', mode: TierMode.incremental)));
+    testWidgets(
+      'the incremental mode changes the accrued rebate and the gain',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          host(card('120000', mode: TierMode.incremental)),
+        );
 
-      expect(textOf(tester, 'rebate-accrued'), 'CHF 400.00');
-      expect(textOf(tester, 'rebate-projected-gain'), '+CHF 3,100.00');
-    });
+        expect(textOf(tester, 'rebate-accrued'), 'CHF 400.00');
+        expect(textOf(tester, 'rebate-projected-gain'), '+CHF 3,100.00');
+      },
+    );
 
     testWidgets('notes when the figures were computed on the phone', (
       WidgetTester tester,
@@ -104,7 +109,11 @@ void main() {
       await tester.pumpWidget(
         host(
           TierProgressCard(
-            progress: TierProgressCalculator.progress(scale(), d('120000'), TierMode.retroactive),
+            progress: TierProgressCalculator.progress(
+              scale(),
+              d('120000'),
+              TierMode.retroactive,
+            ),
             volume: d('120000'),
             currency: 'CHF',
             languageCode: 'de-CH',
@@ -121,7 +130,14 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        host(TierLadder(tiers: scale(), volume: d('260000'), currency: 'CHF', languageCode: 'en')),
+        host(
+          TierLadder(
+            tiers: scale(),
+            volume: d('260000'),
+            currency: 'CHF',
+            languageCode: 'en',
+          ),
+        ),
       );
 
       expect(find.byKey(const Key('rebate-tier-0')), findsOneWidget);
@@ -135,13 +151,19 @@ void main() {
 
   group('BonusProgressCard', () {
     BonusProgressCard bonusCard(String volume) => BonusProgressCard(
-      bonus: TierProgressCalculator.bonusProgress(d('50000'), d('2500'), d(volume)),
+      bonus: TierProgressCalculator.bonusProgress(
+        d('50000'),
+        d('2500'),
+        d(volume),
+      ),
       volume: d(volume),
       currency: 'CHF',
       languageCode: 'en',
     );
 
-    testWidgets('below the target it shows the distance', (WidgetTester tester) async {
+    testWidgets('below the target it shows the distance', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(host(bonusCard('30000')));
 
       expect(textOf(tester, 'rebate-distance'), 'CHF 20,000.00');
@@ -149,7 +171,9 @@ void main() {
       expect(barValue(tester), closeTo(0.6, 0.001));
     });
 
-    testWidgets('at the target it shows the bonus as reached', (WidgetTester tester) async {
+    testWidgets('at the target it shows the bonus as reached', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(host(bonusCard('50000')));
 
       expect(textOf(tester, 'rebate-target-reached'), 'Target reached');
@@ -180,10 +204,16 @@ void main() {
       return tapped;
     }
 
-    Finder button(ProposalAction a) => find.byKey(Key('proposal-action-${a.wire}'));
+    Finder button(ProposalAction a) =>
+        find.byKey(Key('proposal-action-${a.wire}'));
 
-    testWidgets('a draft offers submit and cancel', (WidgetTester tester) async {
-      final List<ProposalAction> tapped = await pumpAndTap(tester, ProposalStatus.draft);
+    testWidgets('a draft offers submit and cancel', (
+      WidgetTester tester,
+    ) async {
+      final List<ProposalAction> tapped = await pumpAndTap(
+        tester,
+        ProposalStatus.draft,
+      );
 
       expect(button(ProposalAction.submit), findsOneWidget);
       expect(button(ProposalAction.cancel), findsOneWidget);
@@ -192,11 +222,19 @@ void main() {
 
       await tester.tap(button(ProposalAction.submit));
       await tester.tap(button(ProposalAction.cancel));
-      expect(tapped, <ProposalAction>[ProposalAction.submit, ProposalAction.cancel]);
+      expect(tapped, <ProposalAction>[
+        ProposalAction.submit,
+        ProposalAction.cancel,
+      ]);
     });
 
-    testWidgets('pending approval offers approve and cancel', (WidgetTester tester) async {
-      final List<ProposalAction> tapped = await pumpAndTap(tester, ProposalStatus.pendingApproval);
+    testWidgets('pending approval offers approve and cancel', (
+      WidgetTester tester,
+    ) async {
+      final List<ProposalAction> tapped = await pumpAndTap(
+        tester,
+        ProposalStatus.pendingApproval,
+      );
 
       expect(button(ProposalAction.approve), findsOneWidget);
       expect(button(ProposalAction.cancel), findsOneWidget);
@@ -206,20 +244,29 @@ void main() {
       expect(tapped, <ProposalAction>[ProposalAction.approve]);
     });
 
-    testWidgets('approved offers only cancel and points to the web for the execution', (
+    testWidgets(
+      'approved offers only cancel and points to the web for the execution',
+      (WidgetTester tester) async {
+        await pumpAndTap(tester, ProposalStatus.approved);
+
+        expect(button(ProposalAction.cancel), findsOneWidget);
+        expect(button(ProposalAction.approve), findsNothing);
+        expect(button(ProposalAction.submit), findsNothing);
+        expect(
+          find.byKey(const Key('proposal-execute-on-web')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('xecute'), findsOneWidget);
+      },
+    );
+
+    testWidgets('settled and cancelled offer no button at all', (
       WidgetTester tester,
     ) async {
-      await pumpAndTap(tester, ProposalStatus.approved);
-
-      expect(button(ProposalAction.cancel), findsOneWidget);
-      expect(button(ProposalAction.approve), findsNothing);
-      expect(button(ProposalAction.submit), findsNothing);
-      expect(find.byKey(const Key('proposal-execute-on-web')), findsOneWidget);
-      expect(find.textContaining('xecute'), findsOneWidget);
-    });
-
-    testWidgets('settled and cancelled offer no button at all', (WidgetTester tester) async {
-      for (final ProposalStatus s in <ProposalStatus>[ProposalStatus.settled, ProposalStatus.cancelled]) {
+      for (final ProposalStatus s in <ProposalStatus>[
+        ProposalStatus.settled,
+        ProposalStatus.cancelled,
+      ]) {
         await pumpAndTap(tester, s);
 
         expect(find.byType(FilledButton), findsNothing);
@@ -228,59 +275,97 @@ void main() {
       }
     });
 
-    testWidgets('an action waiting in the outbox disables the buttons', (WidgetTester tester) async {
+    testWidgets('an action waiting in the outbox disables the buttons', (
+      WidgetTester tester,
+    ) async {
       final List<ProposalAction> tapped = await pumpAndTap(
         tester,
         ProposalStatus.pendingApproval,
         pending: <ProposalAction>{ProposalAction.approve},
       );
 
-      expect(tester.widget<FilledButton>(button(ProposalAction.approve)).onPressed, isNull);
-      expect(tester.widget<OutlinedButton>(button(ProposalAction.cancel)).onPressed, isNull);
+      expect(
+        tester.widget<FilledButton>(button(ProposalAction.approve)).onPressed,
+        isNull,
+      );
+      expect(
+        tester.widget<OutlinedButton>(button(ProposalAction.cancel)).onPressed,
+        isNull,
+      );
 
       await tester.tap(button(ProposalAction.approve), warnIfMissed: false);
       expect(tapped, isEmpty);
     });
 
-    testWidgets('a running request disables the buttons', (WidgetTester tester) async {
+    testWidgets('a running request disables the buttons', (
+      WidgetTester tester,
+    ) async {
       await pumpAndTap(tester, ProposalStatus.draft, busy: true);
 
-      expect(tester.widget<FilledButton>(button(ProposalAction.submit)).onPressed, isNull);
+      expect(
+        tester.widget<FilledButton>(button(ProposalAction.submit)).onPressed,
+        isNull,
+      );
     });
   });
 
   group('BalanceMeters', () {
-    testWidgets('a near ceiling shows a warning and the remaining amount', (WidgetTester tester) async {
+    testWidgets('a near ceiling shows a warning and the remaining amount', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
-        host(BalanceMeters(balance: BlanketBalance.fromJson(balanceJson()), languageCode: 'en')),
+        host(
+          BalanceMeters(
+            balance: BlanketBalance.fromJson(balanceJson()),
+            languageCode: 'en',
+          ),
+        ),
       );
 
-      expect(find.byKey(const Key('balance-alert-ceiling_near')), findsOneWidget);
+      expect(
+        find.byKey(const Key('balance-alert-ceiling_near')),
+        findsOneWidget,
+      );
       expect(find.text('The ceiling is almost used up'), findsOneWidget);
       expect(textOf(tester, 'balance-remaining'), 'CHF 15,000.00');
       expect(find.byKey(const Key('balance-ceiling-bar')), findsOneWidget);
       expect(textOf(tester, 'balance-shortfall'), 'CHF 0.00');
     });
 
-    testWidgets('an exceeded ceiling shows the critical alert', (WidgetTester tester) async {
+    testWidgets('an exceeded ceiling shows the critical alert', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         host(
-          BalanceMeters(balance: BlanketBalance.fromJson(balanceJson(exceeded: true)), languageCode: 'en'),
+          BalanceMeters(
+            balance: BlanketBalance.fromJson(balanceJson(exceeded: true)),
+            languageCode: 'en',
+          ),
         ),
       );
 
-      expect(find.byKey(const Key('balance-alert-ceiling_exceeded')), findsOneWidget);
+      expect(
+        find.byKey(const Key('balance-alert-ceiling_exceeded')),
+        findsOneWidget,
+      );
       expect(find.text('Ceiling exceeded'), findsOneWidget);
       expect(textOf(tester, 'balance-remaining'), 'CHF -5,000.00');
     });
 
-    testWidgets('a contract without ceiling says so', (WidgetTester tester) async {
+    testWidgets('a contract without ceiling says so', (
+      WidgetTester tester,
+    ) async {
       final Map<String, dynamic> json = balanceJson()
         ..['ceiling_amount'] = '0.00'
         ..['alerts'] = <dynamic>[];
 
       await tester.pumpWidget(
-        host(BalanceMeters(balance: BlanketBalance.fromJson(json), languageCode: 'en')),
+        host(
+          BalanceMeters(
+            balance: BlanketBalance.fromJson(json),
+            languageCode: 'en',
+          ),
+        ),
       );
 
       expect(find.byKey(const Key('balance-no-ceiling')), findsOneWidget);
@@ -288,15 +373,29 @@ void main() {
     });
   });
 
-  testWidgets('RebateBar clamps the percentage to the bar', (WidgetTester tester) async {
+  testWidgets('RebateBar clamps the percentage to the bar', (
+    WidgetTester tester,
+  ) async {
     const Color blue = Color(0xFF2196F3);
     await tester.pumpWidget(
-      host(RebateBar(key: const Key('rebate-progress-bar'), percent: Dec.zero, color: blue)),
+      host(
+        RebateBar(
+          key: const Key('rebate-progress-bar'),
+          percent: Dec.zero,
+          color: blue,
+        ),
+      ),
     );
     expect(barValue(tester), 0.0);
 
     await tester.pumpWidget(
-      host(RebateBar(key: const Key('rebate-progress-bar'), percent: d('250'), color: blue)),
+      host(
+        RebateBar(
+          key: const Key('rebate-progress-bar'),
+          percent: d('250'),
+          color: blue,
+        ),
+      ),
     );
     expect(barValue(tester), 1.0);
   });

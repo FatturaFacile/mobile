@@ -82,14 +82,19 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
     };
     final List<RebateAgreement> merged = <RebateAgreement>[
       for (final RebateAgreement a in fresh)
-        if (a.contributions.isEmpty && (old[a.id]?.contributions.isNotEmpty ?? false))
+        if (a.contributions.isEmpty &&
+            (old[a.id]?.contributions.isNotEmpty ?? false))
           a.copyWith(contributions: old[a.id]!.contributions)
         else
           a,
     ];
-    await _replace(tenantId, rebateAgreementEntity, <String, Map<String, dynamic>>{
-      for (final RebateAgreement a in merged) a.id: a.toJson(),
-    });
+    await _replace(
+      tenantId,
+      rebateAgreementEntity,
+      <String, Map<String, dynamic>>{
+        for (final RebateAgreement a in merged) a.id: a.toJson(),
+      },
+    );
     return _byStart(merged);
   }
 
@@ -107,7 +112,12 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
     final RebateAgreement agreement = RebateAgreement.fromJson(
       _map(_map(res.data)['data']),
     );
-    await _put(tenantId, rebateAgreementEntity, agreement.id, agreement.toJson());
+    await _put(
+      tenantId,
+      rebateAgreementEntity,
+      agreement.id,
+      agreement.toJson(),
+    );
     return agreement;
   }
 
@@ -140,9 +150,14 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
   }
 
   @override
-  Future<List<AccrualRun>> cachedRuns(String tenantId, String agreementId) async {
+  Future<List<AccrualRun>> cachedRuns(
+    String tenantId,
+    String agreementId,
+  ) async {
     final EntityRecord? r = await _row(tenantId, rebateRunsEntity, agreementId);
-    return r == null ? const <AccrualRun>[] : _runs(_decode(r.payload)['items']);
+    return r == null
+        ? const <AccrualRun>[]
+        : _runs(_decode(r.payload)['items']);
   }
 
   @override
@@ -155,7 +170,9 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
     );
     final List<AccrualRun> runs = _runs(_list(res.data));
     await _put(tenantId, rebateRunsEntity, agreementId, <String, dynamic>{
-      'items': <Map<String, dynamic>>[for (final AccrualRun r in runs) r.toJson()],
+      'items': <Map<String, dynamic>>[
+        for (final AccrualRun r in runs) r.toJson(),
+      ],
     });
     return runs;
   }
@@ -237,11 +254,12 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
   // --- Blanket agreements ----------------------------------------------------------------------------------------
 
   @override
-  Future<List<BlanketContract>> cachedContracts(String tenantId) async =>
-      <BlanketContract>[
-        for (final EntityRecord r in await _rows(tenantId, rebateContractEntity))
-          BlanketContract.fromJson(_decode(r.payload)),
-      ];
+  Future<List<BlanketContract>> cachedContracts(
+    String tenantId,
+  ) async => <BlanketContract>[
+    for (final EntityRecord r in await _rows(tenantId, rebateContractEntity))
+      BlanketContract.fromJson(_decode(r.payload)),
+  ];
 
   @override
   Future<List<BlanketContract>> refreshContracts(String tenantId) async {
@@ -255,9 +273,13 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
       for (final Map<String, dynamic> j in _list(res.data))
         BlanketContract.fromJson(j),
     ];
-    await _replace(tenantId, rebateContractEntity, <String, Map<String, dynamic>>{
-      for (final BlanketContract c in contracts) c.id: c.toJson(),
-    });
+    await _replace(
+      tenantId,
+      rebateContractEntity,
+      <String, Map<String, dynamic>>{
+        for (final BlanketContract c in contracts) c.id: c.toJson(),
+      },
+    );
     return contracts;
   }
 
@@ -300,7 +322,10 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
   }) async {
     final String path =
         '$_rebates/settlement-proposals/$proposalId/${action.wire}';
-    for (final QueueItem r in await _engine.queued(tenantId, rebateActionEntity)) {
+    for (final QueueItem r in await _engine.queued(
+      tenantId,
+      rebateActionEntity,
+    )) {
       if (r.path == path && !_refused(r)) {
         // Already waiting: a second tap must not queue a second request.
         return const ActionOutcome(ActionStatus.queued);
@@ -317,7 +342,10 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
     } catch (_) {
       // Whatever went wrong, the action is safely queued and the next sync cycle resends it.
     }
-    for (final QueueItem r in await _engine.queued(tenantId, rebateActionEntity)) {
+    for (final QueueItem r in await _engine.queued(
+      tenantId,
+      rebateActionEntity,
+    )) {
       if (r.entityId == entityId) {
         return _refused(r)
             ? ActionOutcome(ActionStatus.rejected, detail: r.lastError ?? '')
@@ -333,7 +361,10 @@ class SupplierRebatesRepositoryImpl implements SupplierRebatesRepository {
     String? proposalId,
   }) async {
     final List<PendingAction> out = <PendingAction>[];
-    for (final QueueItem r in await _engine.queued(tenantId, rebateActionEntity)) {
+    for (final QueueItem r in await _engine.queued(
+      tenantId,
+      rebateActionEntity,
+    )) {
       final PendingAction? a = _toPending(r);
       if (a != null && (proposalId == null || a.proposalId == proposalId)) {
         out.add(a);

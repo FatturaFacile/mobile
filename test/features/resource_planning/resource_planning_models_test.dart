@@ -132,33 +132,36 @@ void main() {
       );
     });
 
-    test('a mutation result lists every affected row and the overload weeks', () {
-      final AllocationMutationResult r = AllocationMutationResult.fromJson(
-        mutationJson(
-          <Map<String, dynamic>>[
-            allocationJson('a1'),
-            allocationJson('a2', start: '2030-03-06'),
-          ],
-          overloaded: true,
-          peak: 115,
-          warnings: <Map<String, dynamic>>[
-            <String, dynamic>{
-              'code': 'skill_certificate_invalid',
-              'params': <String, dynamic>{'skill_id': 's1'},
-            },
-          ],
-        ),
-      );
+    test(
+      'a mutation result lists every affected row and the overload weeks',
+      () {
+        final AllocationMutationResult r = AllocationMutationResult.fromJson(
+          mutationJson(
+            <Map<String, dynamic>>[
+              allocationJson('a1'),
+              allocationJson('a2', start: '2030-03-06'),
+            ],
+            overloaded: true,
+            peak: 115,
+            warnings: <Map<String, dynamic>>[
+              <String, dynamic>{
+                'code': 'skill_certificate_invalid',
+                'params': <String, dynamic>{'skill_id': 's1'},
+              },
+            ],
+          ),
+        );
 
-      expect(r.allocations.map((ResourceAllocation a) => a.id), <String>[
-        'a1',
-        'a2',
-      ]);
-      expect(r.overload.isOverloaded, isTrue);
-      expect(r.overload.weeks.single.loadPercent, 115);
-      expect(r.warnings.single.code, 'skill_certificate_invalid');
-      expect(r.warnings.single.params['skill_id'], 's1');
-    });
+        expect(r.allocations.map((ResourceAllocation a) => a.id), <String>[
+          'a1',
+          'a2',
+        ]);
+        expect(r.overload.isOverloaded, isTrue);
+        expect(r.overload.weeks.single.loadPercent, 115);
+        expect(r.warnings.single.code, 'skill_certificate_invalid');
+        expect(r.warnings.single.params['skill_id'], 's1');
+      },
+    );
 
     test('a mutation result without the allocations list falls back to the main allocation', () {
       final AllocationMutationResult r = AllocationMutationResult.fromJson(
@@ -207,11 +210,13 @@ void main() {
     });
 
     test('missing thresholds fall back to 80 and 100', () {
-      final CapacityHeatmap m = CapacityHeatmap.fromJson(const <String, dynamic>{
-        'from': '2030-03-04',
-        'to': '2030-03-10',
-        'granularity': 'day',
-      });
+      final CapacityHeatmap m = CapacityHeatmap.fromJson(
+        const <String, dynamic>{
+          'from': '2030-03-04',
+          'to': '2030-03-10',
+          'granularity': 'day',
+        },
+      );
 
       expect(m.yellowThreshold, defaultYellowThreshold);
       expect(m.redThreshold, defaultRedThreshold);
@@ -267,30 +272,33 @@ void main() {
   });
 
   group('candidates and utilization', () {
-    test('a candidate parses matched skills, blockers and the overload flag', () {
-      final Candidate c = Candidate.fromJson(
-        candidateJson(
-          'e1',
-          'Anna',
-          eligible: false,
-          peakAfter: 125,
-          blockers: <Map<String, dynamic>>[
-            <String, dynamic>{
-              'code': 'certificate_expired',
-              'skill_id': 's1',
-              'params': <String, dynamic>{},
-            },
-          ],
-        ),
-      );
+    test(
+      'a candidate parses matched skills, blockers and the overload flag',
+      () {
+        final Candidate c = Candidate.fromJson(
+          candidateJson(
+            'e1',
+            'Anna',
+            eligible: false,
+            peakAfter: 125,
+            blockers: <Map<String, dynamic>>[
+              <String, dynamic>{
+                'code': 'certificate_expired',
+                'skill_id': 's1',
+                'params': <String, dynamic>{},
+              },
+            ],
+          ),
+        );
 
-      expect(c.eligible, isFalse);
-      expect(c.matchedSkills.single.level, 4);
-      expect(c.blockers.single.code, 'certificate_expired');
-      expect(c.blockers.single.skillId, 's1');
-      expect(c.wouldOverload, isTrue);
-      expect(c.hourlyCost, 55);
-    });
+        expect(c.eligible, isFalse);
+        expect(c.matchedSkills.single.level, 4);
+        expect(c.blockers.single.code, 'certificate_expired');
+        expect(c.blockers.single.skillId, 's1');
+        expect(c.wouldOverload, isTrue);
+        expect(c.hourlyCost, 55);
+      },
+    );
 
     test('a candidate query serializes the requirements and omits the empty optionals', () {
       const CandidateQuery q = CandidateQuery(
@@ -315,9 +323,7 @@ void main() {
     });
 
     test('a utilization report parses rows, totals and the status', () {
-      final UtilizationReport r = UtilizationReport.fromJson(
-        utilizationJson(),
-      );
+      final UtilizationReport r = UtilizationReport.fromJson(utilizationJson());
 
       expect(r.defaultTargetPercent, 70);
       expect(r.rows, hasLength(2));
@@ -401,21 +407,27 @@ void main() {
         const ResourcePlanningStrings('it-IT')(RS.tabCapacity),
         'Capacità',
       );
-      expect(const ResourcePlanningStrings('it-CH')(RS.softBadge), 'Provvisoria');
+      expect(
+        const ResourcePlanningStrings('it-CH')(RS.softBadge),
+        'Provvisoria',
+      );
       expect(const ResourcePlanningStrings('pt')(RS.tabCapacity), 'Capacity');
     });
 
-    test('placeholders are replaced and unknown codes are shown as received', () {
-      const ResourcePlanningStrings s = ResourcePlanningStrings('en');
+    test(
+      'placeholders are replaced and unknown codes are shown as received',
+      () {
+        const ResourcePlanningStrings s = ResourcePlanningStrings('en');
 
-      expect(
-        s(RS.overloadAlert, params: <String, Object>{'n': 3}),
-        '3 resources above 100% of capacity',
-      );
-      expect(s.blocker('certificate_missing'), 'Certificate missing');
-      expect(s.blocker('mystery'), 'mystery');
-      expect(s.violation('already_hard_committed'), contains('already'));
-      expect(s.violation('mystery'), 'mystery');
-    });
+        expect(
+          s(RS.overloadAlert, params: <String, Object>{'n': 3}),
+          '3 resources above 100% of capacity',
+        );
+        expect(s.blocker('certificate_missing'), 'Certificate missing');
+        expect(s.blocker('mystery'), 'mystery');
+        expect(s.violation('already_hard_committed'), contains('already'));
+        expect(s.violation('mystery'), 'mystery');
+      },
+    );
   });
 }

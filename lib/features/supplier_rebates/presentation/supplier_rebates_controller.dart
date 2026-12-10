@@ -208,7 +208,9 @@ class AgreementDetailState {
 
   BonusProgress? get bonusProgress {
     final RebateAgreement? a = agreement;
-    return a == null ? null : TierProgressCalculator.bonusForAgreement(a, volume);
+    return a == null
+        ? null
+        : TierProgressCalculator.bonusForAgreement(a, volume);
   }
 
   AgreementDetailState copyWith({
@@ -272,7 +274,9 @@ class AgreementDetailController extends Notifier<AgreementDetailState> {
     }
     if (failure == null) {
       try {
-        state = state.copyWith(runs: await _repo.refreshRuns(tenant, agreementId));
+        state = state.copyWith(
+          runs: await _repo.refreshRuns(tenant, agreementId),
+        );
         state = state.copyWith(
           proposals: await _repo.refreshProposals(
             tenant,
@@ -320,9 +324,8 @@ class ProposalDetailState {
   final String noticeDetail;
 
   /// [action] is already waiting in the outbox (its button is then disabled).
-  bool actionPending(ProposalAction action) => pending.any(
-    (PendingAction a) => a.action == action && !a.rejected,
-  );
+  bool actionPending(ProposalAction action) =>
+      pending.any((PendingAction a) => a.action == action && !a.rejected);
 
   /// Any action of this proposal is waiting, so a second, conflicting one must not be started.
   bool get hasPending => pending.any((PendingAction a) => !a.rejected);

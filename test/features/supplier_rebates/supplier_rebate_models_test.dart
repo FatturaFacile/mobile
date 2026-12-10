@@ -43,7 +43,9 @@ void main() {
 
     test('survives a trip through JSON text unchanged', () {
       final RebateAgreement a = RebateAgreement.fromJson(
-        agreementJson(contributions: <Map<String, dynamic>>[contributionJson()]),
+        agreementJson(
+          contributions: <Map<String, dynamic>>[contributionJson()],
+        ),
       );
 
       final RebateAgreement b = RebateAgreement.fromJson(roundTrip(a.toJson()));
@@ -54,12 +56,14 @@ void main() {
     });
 
     test('unknown or missing enum values fall back to safe defaults', () {
-      final RebateAgreement a = RebateAgreement.fromJson(const <String, dynamic>{
-        'id': 'x',
-        'tier_mode': 'weird',
-        'rebate_type': 'weird',
-        'status': 'weird',
-      });
+      final RebateAgreement a = RebateAgreement.fromJson(
+        const <String, dynamic>{
+          'id': 'x',
+          'tier_mode': 'weird',
+          'rebate_type': 'weird',
+          'status': 'weird',
+        },
+      );
 
       expect(a.tierMode, TierMode.retroactive);
       expect(a.rebateType, RebateType.tieredVolume);
@@ -71,7 +75,10 @@ void main() {
     test('copyWith replaces only what it is given', () {
       final RebateAgreement a = agreement();
 
-      final RebateAgreement b = a.copyWith(status: AgreementStatus.closed, version: 9);
+      final RebateAgreement b = a.copyWith(
+        status: AgreementStatus.closed,
+        version: 9,
+      );
 
       expect(b.status, AgreementStatus.closed);
       expect(b.version, 9);
@@ -109,26 +116,30 @@ void main() {
     test('round trips through JSON text', () {
       final AgreementProgress p = AgreementProgress.fromJson(progressJson());
 
-      final AgreementProgress q = AgreementProgress.fromJson(roundTrip(p.toJson()));
+      final AgreementProgress q = AgreementProgress.fromJson(
+        roundTrip(p.toJson()),
+      );
 
       expect(q.toJson(), p.toJson());
     });
 
     test('parses the bonus object', () {
-      final AgreementProgress p = AgreementProgress.fromJson(const <String, dynamic>{
-        'qualifying_volume': '30000.00',
-        'earned_rebate': '0.00',
-        'accrued_rebate': '0.00',
-        'settled_rebate': '0.00',
-        'tier': null,
-        'bonus': <String, dynamic>{
-          'target': '50000.00',
-          'bonus': '2500.00',
-          'reached': false,
-          'distance_to_target': '20000.00',
-          'progress_percent': '60.00',
+      final AgreementProgress p = AgreementProgress.fromJson(
+        const <String, dynamic>{
+          'qualifying_volume': '30000.00',
+          'earned_rebate': '0.00',
+          'accrued_rebate': '0.00',
+          'settled_rebate': '0.00',
+          'tier': null,
+          'bonus': <String, dynamic>{
+            'target': '50000.00',
+            'bonus': '2500.00',
+            'reached': false,
+            'distance_to_target': '20000.00',
+            'progress_percent': '60.00',
+          },
         },
-      });
+      );
 
       expect(p.tier, isNull);
       expect(p.bonus!.reached, isFalse);
@@ -179,17 +190,18 @@ void main() {
     test('round trip through JSON text keeps everything', () {
       final SettlementProposal p = proposal(status: 'approved');
 
-      final SettlementProposal q = SettlementProposal.fromJson(roundTrip(p.toJson()));
+      final SettlementProposal q = SettlementProposal.fromJson(
+        roundTrip(p.toJson()),
+      );
 
       expect(q.toJson(), p.toJson());
       expect(q.createdAt, p.createdAt);
     });
 
     test('a missing gross amount defaults to the net amount', () {
-      final SettlementProposal p = SettlementProposal.fromJson(const <String, dynamic>{
-        'id': 'p',
-        'amount': '10.00',
-      });
+      final SettlementProposal p = SettlementProposal.fromJson(
+        const <String, dynamic>{'id': 'p', 'amount': '10.00'},
+      );
 
       expect(p.grossAmount.toFixed2(), '10.00');
       expect(p.status, ProposalStatus.draft);
@@ -198,7 +210,10 @@ void main() {
     test('copyWith changes the status and keeps the lines', () {
       final SettlementProposal p = proposal();
 
-      final SettlementProposal q = p.copyWith(status: ProposalStatus.approved, version: 3);
+      final SettlementProposal q = p.copyWith(
+        status: ProposalStatus.approved,
+        version: 3,
+      );
 
       expect(q.status, ProposalStatus.approved);
       expect(q.version, 3);
@@ -206,13 +221,33 @@ void main() {
     });
 
     test('sortProposals puts open ones first, then newest first', () {
-      final List<SettlementProposal> sorted = sortProposals(<SettlementProposal>[
-        SettlementProposal.fromJson(proposalJson(id: 'old-open', createdAt: '2027-01-01T00:00:00Z')),
-        SettlementProposal.fromJson(proposalJson(id: 'settled', status: 'settled', createdAt: '2027-09-01T00:00:00Z')),
-        SettlementProposal.fromJson(proposalJson(id: 'new-open', status: 'approved', createdAt: '2027-05-01T00:00:00Z')),
-      ]);
+      final List<SettlementProposal> sorted = sortProposals(
+        <SettlementProposal>[
+          SettlementProposal.fromJson(
+            proposalJson(id: 'old-open', createdAt: '2027-01-01T00:00:00Z'),
+          ),
+          SettlementProposal.fromJson(
+            proposalJson(
+              id: 'settled',
+              status: 'settled',
+              createdAt: '2027-09-01T00:00:00Z',
+            ),
+          ),
+          SettlementProposal.fromJson(
+            proposalJson(
+              id: 'new-open',
+              status: 'approved',
+              createdAt: '2027-05-01T00:00:00Z',
+            ),
+          ),
+        ],
+      );
 
-      expect(sorted.map((SettlementProposal p) => p.id), <String>['new-open', 'old-open', 'settled']);
+      expect(sorted.map((SettlementProposal p) => p.id), <String>[
+        'new-open',
+        'old-open',
+        'settled',
+      ]);
     });
   });
 
@@ -223,16 +258,27 @@ void main() {
     };
 
     test('draft can be submitted or cancelled', () {
-      expect(allowed(ProposalStatus.draft), <ProposalAction>{ProposalAction.submit, ProposalAction.cancel});
+      expect(allowed(ProposalStatus.draft), <ProposalAction>{
+        ProposalAction.submit,
+        ProposalAction.cancel,
+      });
     });
 
     test('pending approval can be approved or cancelled', () {
-      expect(allowed(ProposalStatus.pendingApproval), <ProposalAction>{ProposalAction.approve, ProposalAction.cancel});
+      expect(allowed(ProposalStatus.pendingApproval), <ProposalAction>{
+        ProposalAction.approve,
+        ProposalAction.cancel,
+      });
     });
 
-    test('approved can only be cancelled on the phone (execute is web/desktop)', () {
-      expect(allowed(ProposalStatus.approved), <ProposalAction>{ProposalAction.cancel});
-    });
+    test(
+      'approved can only be cancelled on the phone (execute is web/desktop)',
+      () {
+        expect(allowed(ProposalStatus.approved), <ProposalAction>{
+          ProposalAction.cancel,
+        });
+      },
+    );
 
     test('settled and cancelled offer nothing', () {
       expect(allowed(ProposalStatus.settled), isEmpty);
@@ -254,7 +300,10 @@ void main() {
       expect(c.minimumSpend!.toFixed2(), '60000.00');
       expect(c.alertThresholdPercent.toFixed2(), '80.00');
       expect(c.startsAt, DateTime(2027));
-      expect(BlanketContract.fromJson(roundTrip(c.toJson())).toJson(), c.toJson());
+      expect(
+        BlanketContract.fromJson(roundTrip(c.toJson())).toJson(),
+        c.toJson(),
+      );
     });
 
     test('a balance parses meters, lines and alerts and round trips', () {
@@ -268,12 +317,18 @@ void main() {
       expect(b.lines.single.committedQuantity!.toFixed2(), '8000.00');
       expect(b.alerts.single.code, BalanceAlertCode.ceilingNear);
       expect(b.alerts.single.isCritical, isFalse);
-      expect(BlanketBalance.fromJson(roundTrip(b.toJson())).toJson(), b.toJson());
+      expect(
+        BlanketBalance.fromJson(roundTrip(b.toJson())).toJson(),
+        b.toJson(),
+      );
     });
 
     test('a critical alert and unknown alert codes', () {
       final Map<String, dynamic> json = balanceJson(exceeded: true);
-      (json['alerts'] as List<dynamic>).add(<String, dynamic>{'code': 'from_the_future', 'severity': 'warning'});
+      (json['alerts'] as List<dynamic>).add(<String, dynamic>{
+        'code': 'from_the_future',
+        'severity': 'warning',
+      });
 
       final BlanketBalance b = BlanketBalance.fromJson(json);
 
@@ -284,7 +339,8 @@ void main() {
     });
 
     test('a zero ceiling means there is none', () {
-      final Map<String, dynamic> json = balanceJson()..['ceiling_amount'] = '0.00';
+      final Map<String, dynamic> json = balanceJson()
+        ..['ceiling_amount'] = '0.00';
 
       expect(BlanketBalance.fromJson(json).hasCeiling, isFalse);
     });

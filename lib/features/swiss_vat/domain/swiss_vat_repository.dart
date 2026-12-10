@@ -24,7 +24,10 @@ abstract interface class SwissVatRepository {
 
   Future<List<SwissVatReturn>> refreshReturns(String tenantId, int year);
 
-  Future<SwissVatReturn> refreshReconciliation(String tenantId, String returnId);
+  Future<SwissVatReturn> refreshReconciliation(
+    String tenantId,
+    String returnId,
+  );
 
   Future<SwissVatActionOutcome> calculateReturn(
     String tenantId, {

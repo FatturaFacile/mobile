@@ -51,22 +51,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('renders AFC boxes, quadratura badge, and exports SuisseTax XML', (
-    WidgetTester tester,
-  ) async {
-    await open(tester, language: 'en');
+  testWidgets(
+    'renders AFC boxes, quadratura badge, and exports SuisseTax XML',
+    (WidgetTester tester) async {
+      await open(tester, language: 'en');
 
-    expect(find.text('Swiss VAT (MWST / IVA / TVA)'), findsOneWidget);
-    expect(find.byKey(const Key('chvat-box-200')), findsOneWidget);
-    expect(find.byKey(const Key('chvat-quad-badge')), findsOneWidget);
-    expect(find.text('PASS'), findsOneWidget);
+      expect(find.text('Swiss VAT (MWST / IVA / TVA)'), findsOneWidget);
+      expect(find.byKey(const Key('chvat-box-200')), findsOneWidget);
+      expect(find.byKey(const Key('chvat-quad-badge')), findsOneWidget);
+      expect(find.text('PASS'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('chvat-export-xml')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('chvat-export-xml')));
+      await tester.pumpAndSettle();
 
-    expect(exporter.shared.single.fileName, 'suissetax-2026-Q1.xml');
-    expect(exporter.shared.single.mimeType, 'application/xml');
-  });
+      expect(exporter.shared.single.fileName, 'suissetax-2026-Q1.xml');
+      expect(exporter.shared.single.mimeType, 'application/xml');
+    },
+  );
 
   testWidgets('displays Bezugsteuer entries and supports confirming one', (
     WidgetTester tester,

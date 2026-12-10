@@ -432,32 +432,34 @@ void main() {
     );
 
     test('provision lines multiply the open amount by the rate', () {
-      final ProvisionReport p = ProvisionReport.fromJson(const <String, dynamic>{
-        'currency': 'CHF',
-        'lines': <Map<String, dynamic>>[
-          <String, dynamic>{
-            'key': '1_30',
-            'from': 1,
-            'to': 30,
-            'open_amount': '200.00',
-            'rate_percent': 1,
-            'provision': '2.00',
-            'is_default_rate': true,
-          },
-          <String, dynamic>{
-            'key': '121_plus',
-            'from': 121,
-            'to': null,
-            'open_amount': '100.00',
-            'rate_percent': 50,
-            'provision': '50.00',
-            'is_default_rate': false,
-          },
-        ],
-        'total_open': '300.00',
-        'total_provision': '52.00',
-        'net_realizable_value': '248.00',
-      });
+      final ProvisionReport p = ProvisionReport.fromJson(
+        const <String, dynamic>{
+          'currency': 'CHF',
+          'lines': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'key': '1_30',
+              'from': 1,
+              'to': 30,
+              'open_amount': '200.00',
+              'rate_percent': 1,
+              'provision': '2.00',
+              'is_default_rate': true,
+            },
+            <String, dynamic>{
+              'key': '121_plus',
+              'from': 121,
+              'to': null,
+              'open_amount': '100.00',
+              'rate_percent': 50,
+              'provision': '50.00',
+              'is_default_rate': false,
+            },
+          ],
+          'total_open': '300.00',
+          'total_provision': '52.00',
+          'net_realizable_value': '248.00',
+        },
+      );
       expect(p.lines.length, 2);
       expect(p.lines.last.bucket.isOpenEnded, isTrue);
       expect(p.lines.last.isDefaultRate, isFalse);

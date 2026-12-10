@@ -57,12 +57,20 @@ class _SheetFrame extends StatelessWidget {
         for (final String issue in issues)
           Padding(
             padding: const EdgeInsets.only(top: FfSpace.space1),
-            child: Text(issue, key: const Key('rp-sheet-issue'), style: TextStyle(color: c.danger)),
+            child: Text(
+              issue,
+              key: const Key('rp-sheet-issue'),
+              style: TextStyle(color: c.danger),
+            ),
           ),
         if (failure != null)
           Padding(
             padding: const EdgeInsets.only(top: FfSpace.space1),
-            child: Text(failure!, key: const Key('rp-sheet-error'), style: TextStyle(color: c.danger)),
+            child: Text(
+              failure!,
+              key: const Key('rp-sheet-error'),
+              style: TextStyle(color: c.danger),
+            ),
           ),
         const SizedBox(height: FfSpace.space3),
         Row(
@@ -95,21 +103,42 @@ class SetupTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ResourcePlanningStrings s = rpStrings(ref);
-    Widget entry(String key, IconData icon, String label, Widget page) => ListTile(
-      key: Key(key),
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (BuildContext _) => page),
-      ),
-    );
+    Widget entry(String key, IconData icon, String label, Widget page) =>
+        ListTile(
+          key: Key(key),
+          leading: Icon(icon),
+          title: Text(label),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(builder: (BuildContext _) => page),
+          ),
+        );
     return ListView(
       children: <Widget>[
-        entry('rp-setup-skills', Icons.psychology_outlined, s(RS.setupSkills), const SkillsPage()),
-        entry('rp-setup-profiles', Icons.badge_outlined, s(RS.setupProfiles), const SkillProfilesPage()),
-        entry('rp-setup-targets', Icons.flag_outlined, s(RS.setupTargets), const UtilizationTargetsPage()),
-        entry('rp-setup-holidays', Icons.event_busy_outlined, s(RS.setupHolidays), const LocalHolidaysPage()),
+        entry(
+          'rp-setup-skills',
+          Icons.psychology_outlined,
+          s(RS.setupSkills),
+          const SkillsPage(),
+        ),
+        entry(
+          'rp-setup-profiles',
+          Icons.badge_outlined,
+          s(RS.setupProfiles),
+          const SkillProfilesPage(),
+        ),
+        entry(
+          'rp-setup-targets',
+          Icons.flag_outlined,
+          s(RS.setupTargets),
+          const UtilizationTargetsPage(),
+        ),
+        entry(
+          'rp-setup-holidays',
+          Icons.event_busy_outlined,
+          s(RS.setupHolidays),
+          const LocalHolidaysPage(),
+        ),
       ],
     );
   }
@@ -137,26 +166,31 @@ class _SkillsPageState extends ConsumerState<SkillsPage> {
       context,
       s,
       title: s(RS.deleteAction),
-      body: s(RS.deleteSkillBody, params: <String, Object>{'name': skill.skillName}),
+      body: s(
+        RS.deleteSkillBody,
+        params: <String, Object>{'name': skill.skillName},
+      ),
     );
     if (!ok || !mounted) {
       return;
     }
-    final PlanningOutcome outcome = await ref.read(skillsProvider.notifier).delete(skill);
+    final PlanningOutcome outcome = await ref
+        .read(skillsProvider.notifier)
+        .delete(skill);
     if (!mounted) {
       return;
     }
     rpSnack(
       context,
-      outcome.ok ? s(RS.skillDeleted) : resourcePlanningErrorMessage(s, outcome.error!),
+      outcome.ok
+          ? s(RS.skillDeleted)
+          : resourcePlanningErrorMessage(s, outcome.error!),
       messageKey: const Key('rp-action-message'),
     );
   }
 
-  Future<void> _edit(Skill? skill) => _showFormSheet(
-    context,
-    (BuildContext _) => SkillForm(existing: skill),
-  );
+  Future<void> _edit(Skill? skill) =>
+      _showFormSheet(context, (BuildContext _) => SkillForm(existing: skill));
 
   @override
   Widget build(BuildContext context) {
@@ -178,13 +212,23 @@ class _SkillsPageState extends ConsumerState<SkillsPage> {
           padding: const EdgeInsets.only(bottom: 88),
           children: <Widget>[
             if (state.error != null && skills == null)
-              rpErrorBox(s, state.error!, () => ref.read(skillsProvider.notifier).load(), key: const Key('rp-skills-error'))
+              rpErrorBox(
+                s,
+                state.error!,
+                () => ref.read(skillsProvider.notifier).load(),
+                key: const Key('rp-skills-error'),
+              )
             else if (state.loading && skills == null)
               const Center(child: CircularProgressIndicator())
             else if (skills != null && skills.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(FfSpace.space5),
-                child: Center(child: Text(s(RS.noSkills), key: const Key('rp-skills-empty'))),
+                child: Center(
+                  child: Text(
+                    s(RS.noSkills),
+                    key: const Key('rp-skills-empty'),
+                  ),
+                ),
               )
             else if (skills != null)
               for (final Skill k in skills)
@@ -222,10 +266,17 @@ class SkillForm extends ConsumerStatefulWidget {
 }
 
 class _SkillFormState extends ConsumerState<SkillForm> {
-  late final TextEditingController _category = TextEditingController(text: widget.existing?.category ?? '');
-  late final TextEditingController _name = TextEditingController(text: widget.existing?.skillName ?? '');
-  late final TextEditingController _code = TextEditingController(text: widget.existing?.certificationCode ?? '');
-  late bool _requiresCertification = widget.existing?.requiresCertification ?? false;
+  late final TextEditingController _category = TextEditingController(
+    text: widget.existing?.category ?? '',
+  );
+  late final TextEditingController _name = TextEditingController(
+    text: widget.existing?.skillName ?? '',
+  );
+  late final TextEditingController _code = TextEditingController(
+    text: widget.existing?.certificationCode ?? '',
+  );
+  late bool _requiresCertification =
+      widget.existing?.requiresCertification ?? false;
   List<SkillDraftIssue> _issues = const <SkillDraftIssue>[];
   ResourcePlanningException? _failure;
   bool _saving = false;
@@ -267,7 +318,11 @@ class _SkillFormState extends ConsumerState<SkillForm> {
       });
       return;
     }
-    rpSnack(context, s(RS.skillSaved), messageKey: const Key('rp-action-message'));
+    rpSnack(
+      context,
+      s(RS.skillSaved),
+      messageKey: const Key('rp-action-message'),
+    );
     Navigator.of(context).pop();
   }
 
@@ -280,8 +335,12 @@ class _SkillFormState extends ConsumerState<SkillForm> {
       saveKey: const Key('rp-skill-save'),
       onSave: () => _save(s),
       saving: _saving,
-      issues: <String>[for (final SkillDraftIssue i in _issues) skillIssueLabel(s, i)],
-      failure: _failure == null ? null : resourcePlanningErrorMessage(s, _failure!),
+      issues: <String>[
+        for (final SkillDraftIssue i in _issues) skillIssueLabel(s, i),
+      ],
+      failure: _failure == null
+          ? null
+          : resourcePlanningErrorMessage(s, _failure!),
       children: <Widget>[
         TextField(
           key: const Key('rp-skill-category'),
@@ -304,7 +363,9 @@ class _SkillFormState extends ConsumerState<SkillForm> {
           TextField(
             key: const Key('rp-skill-cert-code'),
             controller: _code,
-            decoration: InputDecoration(labelText: s(RS.certificationCodeField)),
+            decoration: InputDecoration(
+              labelText: s(RS.certificationCodeField),
+            ),
           ),
       ],
     );
@@ -354,27 +415,38 @@ class _SkillProfilesPageState extends ConsumerState<SkillProfilesPage> {
     }
     return _showFormSheet(
       context,
-      (BuildContext _) => SkillProfileForm(employeeId: employee, existing: profile),
+      (BuildContext _) =>
+          SkillProfileForm(employeeId: employee, existing: profile),
     );
   }
 
-  Future<void> _delete(EmployeeSkillProfile profile, ResourcePlanningStrings s) async {
+  Future<void> _delete(
+    EmployeeSkillProfile profile,
+    ResourcePlanningStrings s,
+  ) async {
     final bool ok = await rpConfirm(
       context,
       s,
       title: s(RS.deleteAction),
-      body: s(RS.deleteProfileBody, params: <String, Object>{'name': profile.skillName}),
+      body: s(
+        RS.deleteProfileBody,
+        params: <String, Object>{'name': profile.skillName},
+      ),
     );
     if (!ok || !mounted) {
       return;
     }
-    final PlanningOutcome outcome = await ref.read(skillProfilesProvider.notifier).delete(profile);
+    final PlanningOutcome outcome = await ref
+        .read(skillProfilesProvider.notifier)
+        .delete(profile);
     if (!mounted) {
       return;
     }
     rpSnack(
       context,
-      outcome.ok ? s(RS.profileDeleted) : resourcePlanningErrorMessage(s, outcome.error!),
+      outcome.ok
+          ? s(RS.profileDeleted)
+          : resourcePlanningErrorMessage(s, outcome.error!),
       messageKey: const Key('rp-action-message'),
     );
   }
@@ -383,8 +455,11 @@ class _SkillProfilesPageState extends ConsumerState<SkillProfilesPage> {
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = rpStrings(ref);
     final FfColors c = rpColors(context);
-    final List<ResourceLookup> employees = ref.watch(resourcesProvider).data ?? const <ResourceLookup>[];
-    final PlanningLoad<List<EmployeeSkillProfile>> state = ref.watch(skillProfilesProvider);
+    final List<ResourceLookup> employees =
+        ref.watch(resourcesProvider).data ?? const <ResourceLookup>[];
+    final PlanningLoad<List<EmployeeSkillProfile>> state = ref.watch(
+      skillProfilesProvider,
+    );
     final List<EmployeeSkillProfile>? profiles = state.data;
     return Scaffold(
       appBar: AppBar(title: Text(s(RS.setupProfiles))),
@@ -397,22 +472,37 @@ class _SkillProfilesPageState extends ConsumerState<SkillProfilesPage> {
               label: Text(s(RS.addProfile)),
             ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(FfSpace.space4, FfSpace.space4, FfSpace.space4, 88),
+        padding: const EdgeInsets.fromLTRB(
+          FfSpace.space4,
+          FfSpace.space4,
+          FfSpace.space4,
+          88,
+        ),
         children: <Widget>[
           Text(s(RS.employeeField)),
           DropdownButton<String>(
             key: const Key('rp-profiles-employee'),
             isExpanded: true,
-            value: employees.any((ResourceLookup e) => e.employeeId == _employeeId) ? _employeeId : null,
+            value:
+                employees.any((ResourceLookup e) => e.employeeId == _employeeId)
+                ? _employeeId
+                : null,
             items: <DropdownMenuItem<String>>[
               for (final ResourceLookup e in employees)
-                DropdownMenuItem<String>(value: e.employeeId, child: Text(e.fullName)),
+                DropdownMenuItem<String>(
+                  value: e.employeeId,
+                  child: Text(e.fullName),
+                ),
             ],
             onChanged: _choose,
           ),
           const SizedBox(height: FfSpace.space3),
           if (_employeeId == null)
-            Text(s(RS.chooseEmployeeHint), key: const Key('rp-profiles-hint'), style: TextStyle(color: c.textMuted))
+            Text(
+              s(RS.chooseEmployeeHint),
+              key: const Key('rp-profiles-hint'),
+              style: TextStyle(color: c.textMuted),
+            )
           else if (state.error != null && profiles == null)
             rpErrorBox(
               s,
@@ -425,7 +515,12 @@ class _SkillProfilesPageState extends ConsumerState<SkillProfilesPage> {
           else if (profiles != null && profiles.isEmpty)
             Padding(
               padding: const EdgeInsets.all(FfSpace.space5),
-              child: Center(child: Text(s(RS.noProfiles), key: const Key('rp-profiles-empty'))),
+              child: Center(
+                child: Text(
+                  s(RS.noProfiles),
+                  key: const Key('rp-profiles-empty'),
+                ),
+              ),
             )
           else if (profiles != null)
             for (final EmployeeSkillProfile p in profiles)
@@ -436,10 +531,16 @@ class _SkillProfilesPageState extends ConsumerState<SkillProfilesPage> {
                   subtitle: Text(
                     <String>[
                       p.category,
-                      if (p.validUntilDate != null) '${s(RS.validUntilField)} ${p.validUntilDate}',
-                      if (p.requiresCertification) certificationStatusLabel(s, p.certificationStatus),
+                      if (p.validUntilDate != null)
+                        '${s(RS.validUntilField)} ${p.validUntilDate}',
+                      if (p.requiresCertification)
+                        certificationStatusLabel(s, p.certificationStatus),
                     ].join(' - '),
-                    style: TextStyle(color: p.certificationStatus.isBlocking || !p.isValid ? c.danger : c.textMuted),
+                    style: TextStyle(
+                      color: p.certificationStatus.isBlocking || !p.isValid
+                          ? c.danger
+                          : c.textMuted,
+                    ),
                   ),
                   onTap: () => _edit(p),
                   trailing: IconButton(
@@ -504,7 +605,9 @@ class _SkillProfileFormState extends ConsumerState<SkillProfileForm> {
       return;
     }
     setState(() => _saving = true);
-    final PlanningOutcome outcome = await ref.read(skillProfilesProvider.notifier).save(draft);
+    final PlanningOutcome outcome = await ref
+        .read(skillProfilesProvider.notifier)
+        .save(draft);
     if (!mounted) {
       return;
     }
@@ -515,22 +618,31 @@ class _SkillProfileFormState extends ConsumerState<SkillProfileForm> {
       });
       return;
     }
-    rpSnack(context, s(RS.profileSaved), messageKey: const Key('rp-action-message'));
+    rpSnack(
+      context,
+      s(RS.profileSaved),
+      messageKey: const Key('rp-action-message'),
+    );
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = rpStrings(ref);
-    final List<Skill> skills = ref.watch(skillsProvider).data ?? const <Skill>[];
+    final List<Skill> skills =
+        ref.watch(skillsProvider).data ?? const <Skill>[];
     return _SheetFrame(
       title: s(RS.addProfile),
       strings: s,
       saveKey: const Key('rp-profile-save'),
       onSave: () => _save(s),
       saving: _saving,
-      issues: <String>[for (final SkillProfileDraftIssue i in _issues) profileIssueLabel(s, i)],
-      failure: _failure == null ? null : resourcePlanningErrorMessage(s, _failure!),
+      issues: <String>[
+        for (final SkillProfileDraftIssue i in _issues) profileIssueLabel(s, i),
+      ],
+      failure: _failure == null
+          ? null
+          : resourcePlanningErrorMessage(s, _failure!),
       children: <Widget>[
         Text(s(RS.skillField)),
         DropdownButton<String>(
@@ -539,7 +651,10 @@ class _SkillProfileFormState extends ConsumerState<SkillProfileForm> {
           value: skills.any((Skill k) => k.id == _skillId) ? _skillId : null,
           items: <DropdownMenuItem<String>>[
             for (final Skill k in skills)
-              DropdownMenuItem<String>(value: k.id, child: Text('${k.category} / ${k.skillName}')),
+              DropdownMenuItem<String>(
+                value: k.id,
+                child: Text('${k.category} / ${k.skillName}'),
+              ),
           ],
           onChanged: (String? v) => setState(() => _skillId = v),
         ),
@@ -560,7 +675,9 @@ class _SkillProfileFormState extends ConsumerState<SkillProfileForm> {
               child: OutlinedButton(
                 key: const Key('rp-profile-valid-until'),
                 onPressed: _pickDate,
-                child: Text('${s(RS.validUntilField)}: ${_validUntil ?? s(RS.noExpiry)}'),
+                child: Text(
+                  '${s(RS.validUntilField)}: ${_validUntil ?? s(RS.noExpiry)}',
+                ),
               ),
             ),
             if (_validUntil != null)
@@ -586,10 +703,12 @@ class UtilizationTargetsPage extends ConsumerStatefulWidget {
   const UtilizationTargetsPage({super.key});
 
   @override
-  ConsumerState<UtilizationTargetsPage> createState() => _UtilizationTargetsPageState();
+  ConsumerState<UtilizationTargetsPage> createState() =>
+      _UtilizationTargetsPageState();
 }
 
-class _UtilizationTargetsPageState extends ConsumerState<UtilizationTargetsPage> {
+class _UtilizationTargetsPageState
+    extends ConsumerState<UtilizationTargetsPage> {
   @override
   void initState() {
     super.initState();
@@ -599,25 +718,41 @@ class _UtilizationTargetsPageState extends ConsumerState<UtilizationTargetsPage>
     });
   }
 
-  String _scopeName(ResourcePlanningStrings s, UtilizationTarget t, List<ResourceLookup> resources) {
+  String _scopeName(
+    ResourcePlanningStrings s,
+    UtilizationTarget t,
+    List<ResourceLookup> resources,
+  ) {
     if (t.isDefault) {
       return s(RS.scopeDefault);
     }
     if (t.departmentId != null) {
-      final String name = resources
-          .firstWhere(
-            (ResourceLookup r) => r.departmentId == t.departmentId,
-            orElse: () => ResourceLookup(employeeId: '', fullName: '', departmentName: t.departmentId),
-          )
-          .departmentName ?? t.departmentId!;
+      final String name =
+          resources
+              .firstWhere(
+                (ResourceLookup r) => r.departmentId == t.departmentId,
+                orElse: () => ResourceLookup(
+                  employeeId: '',
+                  fullName: '',
+                  departmentName: t.departmentId,
+                ),
+              )
+              .departmentName ??
+          t.departmentId!;
       return '${s(RS.scopeDepartment)}: $name';
     }
-    final String name = resources
-        .firstWhere(
-          (ResourceLookup r) => r.costCenterId == t.costCenterId,
-          orElse: () => ResourceLookup(employeeId: '', fullName: '', costCenterName: t.costCenterId),
-        )
-        .costCenterName ?? t.costCenterId!;
+    final String name =
+        resources
+            .firstWhere(
+              (ResourceLookup r) => r.costCenterId == t.costCenterId,
+              orElse: () => ResourceLookup(
+                employeeId: '',
+                fullName: '',
+                costCenterName: t.costCenterId,
+              ),
+            )
+            .costCenterName ??
+        t.costCenterId!;
     return '${s(RS.scopeCostCenter)}: $name';
   }
 
@@ -629,9 +764,12 @@ class _UtilizationTargetsPageState extends ConsumerState<UtilizationTargetsPage>
   @override
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = rpStrings(ref);
-    final PlanningLoad<List<UtilizationTarget>> state = ref.watch(utilizationTargetsProvider);
+    final PlanningLoad<List<UtilizationTarget>> state = ref.watch(
+      utilizationTargetsProvider,
+    );
     final List<UtilizationTarget>? targets = state.data;
-    final List<ResourceLookup> resources = ref.watch(resourcesProvider).data ?? const <ResourceLookup>[];
+    final List<ResourceLookup> resources =
+        ref.watch(resourcesProvider).data ?? const <ResourceLookup>[];
     return Scaffold(
       appBar: AppBar(title: Text(s(RS.setupTargets))),
       floatingActionButton: FloatingActionButton.extended(
@@ -657,7 +795,12 @@ class _UtilizationTargetsPageState extends ConsumerState<UtilizationTargetsPage>
             else if (targets != null && targets.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(FfSpace.space5),
-                child: Center(child: Text(s(RS.noTargets), key: const Key('rp-targets-empty'))),
+                child: Center(
+                  child: Text(
+                    s(RS.noTargets),
+                    key: const Key('rp-targets-empty'),
+                  ),
+                ),
               )
             else if (targets != null)
               for (final UtilizationTarget t in targets)
@@ -681,11 +824,13 @@ class UtilizationTargetForm extends ConsumerStatefulWidget {
   final UtilizationTarget? existing;
 
   @override
-  ConsumerState<UtilizationTargetForm> createState() => _UtilizationTargetFormState();
+  ConsumerState<UtilizationTargetForm> createState() =>
+      _UtilizationTargetFormState();
 }
 
 class _UtilizationTargetFormState extends ConsumerState<UtilizationTargetForm> {
-  late TargetScope _scope = widget.existing == null || widget.existing!.isDefault
+  late TargetScope _scope =
+      widget.existing == null || widget.existing!.isDefault
       ? TargetScope.tenant
       : widget.existing!.departmentId != null
       ? TargetScope.department
@@ -693,7 +838,9 @@ class _UtilizationTargetFormState extends ConsumerState<UtilizationTargetForm> {
   late String? _departmentId = widget.existing?.departmentId;
   late String? _costCenterId = widget.existing?.costCenterId;
   late final TextEditingController _percent = TextEditingController(
-    text: widget.existing == null ? '' : rpHours(widget.existing!.targetPercent),
+    text: widget.existing == null
+        ? ''
+        : rpHours(widget.existing!.targetPercent),
   );
   String? _issue;
   ResourcePlanningException? _failure;
@@ -707,8 +854,12 @@ class _UtilizationTargetFormState extends ConsumerState<UtilizationTargetForm> {
 
   Future<void> _save(ResourcePlanningStrings s) async {
     final double? percent = parseDecimal(_percent.text);
-    final String? department = _scope == TargetScope.department ? _departmentId : null;
-    final String? costCenter = _scope == TargetScope.costCenter ? _costCenterId : null;
+    final String? department = _scope == TargetScope.department
+        ? _departmentId
+        : null;
+    final String? costCenter = _scope == TargetScope.costCenter
+        ? _costCenterId
+        : null;
     String? issue;
     if (percent == null || percent < 0 || percent > 100) {
       issue = s(RS.issueTargetPercent);
@@ -729,7 +880,9 @@ class _UtilizationTargetFormState extends ConsumerState<UtilizationTargetForm> {
       costCenterId: costCenter,
     );
     setState(() => _saving = true);
-    final PlanningOutcome outcome = await ref.read(utilizationTargetsProvider.notifier).save(draft);
+    final PlanningOutcome outcome = await ref
+        .read(utilizationTargetsProvider.notifier)
+        .save(draft);
     if (!mounted) {
       return;
     }
@@ -740,21 +893,28 @@ class _UtilizationTargetFormState extends ConsumerState<UtilizationTargetForm> {
       });
       return;
     }
-    rpSnack(context, s(RS.targetSaved), messageKey: const Key('rp-action-message'));
+    rpSnack(
+      context,
+      s(RS.targetSaved),
+      messageKey: const Key('rp-action-message'),
+    );
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = rpStrings(ref);
-    final List<ResourceLookup> resources = ref.watch(resourcesProvider).data ?? const <ResourceLookup>[];
+    final List<ResourceLookup> resources =
+        ref.watch(resourcesProvider).data ?? const <ResourceLookup>[];
     final Map<String, String> departments = <String, String>{
       for (final ResourceLookup r in resources)
-        if (r.departmentId != null) r.departmentId!: r.departmentName ?? r.departmentId!,
+        if (r.departmentId != null)
+          r.departmentId!: r.departmentName ?? r.departmentId!,
     };
     final Map<String, String> costCenters = <String, String>{
       for (final ResourceLookup r in resources)
-        if (r.costCenterId != null) r.costCenterId!: r.costCenterName ?? r.costCenterId!,
+        if (r.costCenterId != null)
+          r.costCenterId!: r.costCenterName ?? r.costCenterId!,
     };
     return _SheetFrame(
       title: s(RS.addTarget),
@@ -763,24 +923,38 @@ class _UtilizationTargetFormState extends ConsumerState<UtilizationTargetForm> {
       onSave: () => _save(s),
       saving: _saving,
       issues: <String>[?_issue],
-      failure: _failure == null ? null : resourcePlanningErrorMessage(s, _failure!),
+      failure: _failure == null
+          ? null
+          : resourcePlanningErrorMessage(s, _failure!),
       children: <Widget>[
         SegmentedButton<TargetScope>(
           key: const Key('rp-target-scope'),
           segments: <ButtonSegment<TargetScope>>[
-            ButtonSegment<TargetScope>(value: TargetScope.tenant, label: Text(s(RS.scopeDefault))),
-            ButtonSegment<TargetScope>(value: TargetScope.department, label: Text(s(RS.scopeDepartment))),
-            ButtonSegment<TargetScope>(value: TargetScope.costCenter, label: Text(s(RS.scopeCostCenter))),
+            ButtonSegment<TargetScope>(
+              value: TargetScope.tenant,
+              label: Text(s(RS.scopeDefault)),
+            ),
+            ButtonSegment<TargetScope>(
+              value: TargetScope.department,
+              label: Text(s(RS.scopeDepartment)),
+            ),
+            ButtonSegment<TargetScope>(
+              value: TargetScope.costCenter,
+              label: Text(s(RS.scopeCostCenter)),
+            ),
           ],
           selected: <TargetScope>{_scope},
-          onSelectionChanged: (Set<TargetScope> v) => setState(() => _scope = v.first),
+          onSelectionChanged: (Set<TargetScope> v) =>
+              setState(() => _scope = v.first),
         ),
         if (_scope == TargetScope.department)
           DropdownButton<String>(
             key: const Key('rp-target-department'),
             isExpanded: true,
             hint: Text(s(RS.departmentField)),
-            value: departments.containsKey(_departmentId) ? _departmentId : null,
+            value: departments.containsKey(_departmentId)
+                ? _departmentId
+                : null,
             items: <DropdownMenuItem<String>>[
               for (final MapEntry<String, String> d in departments.entries)
                 DropdownMenuItem<String>(value: d.key, child: Text(d.value)),
@@ -792,7 +966,9 @@ class _UtilizationTargetFormState extends ConsumerState<UtilizationTargetForm> {
             key: const Key('rp-target-cost-center'),
             isExpanded: true,
             hint: Text(s(RS.costCenterField)),
-            value: costCenters.containsKey(_costCenterId) ? _costCenterId : null,
+            value: costCenters.containsKey(_costCenterId)
+                ? _costCenterId
+                : null,
             items: <DropdownMenuItem<String>>[
               for (final MapEntry<String, String> c in costCenters.entries)
                 DropdownMenuItem<String>(value: c.key, child: Text(c.value)),
@@ -824,7 +1000,9 @@ class _LocalHolidaysPageState extends ConsumerState<LocalHolidaysPage> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() => ref.read(localHolidaysProvider.notifier).load());
+    Future<void>.microtask(
+      () => ref.read(localHolidaysProvider.notifier).load(),
+    );
   }
 
   Future<void> _remove(LocalHoliday holiday, ResourcePlanningStrings s) async {
@@ -832,18 +1010,25 @@ class _LocalHolidaysPageState extends ConsumerState<LocalHolidaysPage> {
       context,
       s,
       title: s(RS.deleteAction),
-      body: s(RS.deleteHolidayBody, params: <String, Object>{'name': holiday.name}),
+      body: s(
+        RS.deleteHolidayBody,
+        params: <String, Object>{'name': holiday.name},
+      ),
     );
     if (!ok || !mounted) {
       return;
     }
-    final PlanningOutcome outcome = await ref.read(localHolidaysProvider.notifier).remove(holiday);
+    final PlanningOutcome outcome = await ref
+        .read(localHolidaysProvider.notifier)
+        .remove(holiday);
     if (!mounted) {
       return;
     }
     rpSnack(
       context,
-      outcome.ok ? s(RS.holidayRemoved) : resourcePlanningErrorMessage(s, outcome.error!),
+      outcome.ok
+          ? s(RS.holidayRemoved)
+          : resourcePlanningErrorMessage(s, outcome.error!),
       messageKey: const Key('rp-action-message'),
     );
   }
@@ -852,13 +1037,18 @@ class _LocalHolidaysPageState extends ConsumerState<LocalHolidaysPage> {
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = rpStrings(ref);
     final FfColors c = rpColors(context);
-    final PlanningLoad<List<LocalHoliday>> state = ref.watch(localHolidaysProvider);
+    final PlanningLoad<List<LocalHoliday>> state = ref.watch(
+      localHolidaysProvider,
+    );
     final List<LocalHoliday>? holidays = state.data;
     return Scaffold(
       appBar: AppBar(title: Text(s(RS.setupHolidays))),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('rp-holiday-add'),
-        onPressed: () => _showFormSheet(context, (BuildContext _) => const LocalHolidayForm()),
+        onPressed: () => _showFormSheet(
+          context,
+          (BuildContext _) => const LocalHolidayForm(),
+        ),
         icon: const Icon(Icons.add),
         label: Text(s(RS.addHoliday)),
       ),
@@ -879,7 +1069,12 @@ class _LocalHolidaysPageState extends ConsumerState<LocalHolidaysPage> {
             else if (holidays != null && holidays.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(FfSpace.space5),
-                child: Center(child: Text(s(RS.noHolidays), key: const Key('rp-holidays-empty'))),
+                child: Center(
+                  child: Text(
+                    s(RS.noHolidays),
+                    key: const Key('rp-holidays-empty'),
+                  ),
+                ),
               )
             else if (holidays != null)
               for (final LocalHoliday h in holidays)
@@ -956,7 +1151,8 @@ class _LocalHolidayFormState extends ConsumerState<LocalHolidayForm> {
       dayFraction: _halfDay ? 0.5 : 1,
     );
     final List<String> issues = <String>[
-      for (final LocalHolidayDraftIssue i in draft.validate()) holidayIssueLabel(s, i),
+      for (final LocalHolidayDraftIssue i in draft.validate())
+        holidayIssueLabel(s, i),
       if (yearText.isNotEmpty && year == null) s(RS.issueHolidayDate),
     ];
     setState(() {
@@ -967,7 +1163,9 @@ class _LocalHolidayFormState extends ConsumerState<LocalHolidayForm> {
       return;
     }
     setState(() => _saving = true);
-    final PlanningOutcome outcome = await ref.read(localHolidaysProvider.notifier).add(draft);
+    final PlanningOutcome outcome = await ref
+        .read(localHolidaysProvider.notifier)
+        .add(draft);
     if (!mounted) {
       return;
     }
@@ -978,7 +1176,11 @@ class _LocalHolidayFormState extends ConsumerState<LocalHolidayForm> {
       });
       return;
     }
-    rpSnack(context, s(RS.holidayAdded), messageKey: const Key('rp-action-message'));
+    rpSnack(
+      context,
+      s(RS.holidayAdded),
+      messageKey: const Key('rp-action-message'),
+    );
     Navigator.of(context).pop();
   }
 
@@ -992,7 +1194,9 @@ class _LocalHolidayFormState extends ConsumerState<LocalHolidayForm> {
       onSave: () => _save(s),
       saving: _saving,
       issues: _issues,
-      failure: _failure == null ? null : resourcePlanningErrorMessage(s, _failure!),
+      failure: _failure == null
+          ? null
+          : resourcePlanningErrorMessage(s, _failure!),
       children: <Widget>[
         TextField(
           key: const Key('rp-holiday-name'),
@@ -1005,7 +1209,8 @@ class _LocalHolidayFormState extends ConsumerState<LocalHolidayForm> {
           isExpanded: true,
           value: _country,
           items: <DropdownMenuItem<String>>[
-            for (final String c in holidayCountries) DropdownMenuItem<String>(value: c, child: Text(c)),
+            for (final String c in holidayCountries)
+              DropdownMenuItem<String>(value: c, child: Text(c)),
           ],
           onChanged: (String? v) => setState(() => _country = v ?? _country),
         ),
@@ -1025,7 +1230,8 @@ class _LocalHolidayFormState extends ConsumerState<LocalHolidayForm> {
           isExpanded: true,
           value: _month,
           items: <DropdownMenuItem<int>>[
-            for (int m = 1; m <= 12; m++) DropdownMenuItem<int>(value: m, child: Text('$m')),
+            for (int m = 1; m <= 12; m++)
+              DropdownMenuItem<int>(value: m, child: Text('$m')),
           ],
           onChanged: (int? v) => setState(() => _month = v ?? _month),
         ),
