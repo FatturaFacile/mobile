@@ -276,30 +276,32 @@ class _BlockedSection extends StatelessWidget {
           Container(
             key: Key('blocked-${b.customerId}'),
             margin: const EdgeInsets.only(bottom: FfSpace.space2),
-            decoration: BoxDecoration(
+            child: Material(
               color: c.dangerBg,
-              border: Border.all(color: c.danger),
-              borderRadius: BorderRadius.circular(FfRadius.md),
-            ),
-            child: ListTile(
-              leading: Icon(Icons.block, color: c.danger),
-              title: Text(
-                b.customerName.isEmpty ? b.customerId : b.customerName,
+              shape: RoundedRectangleBorder(
+                side: BorderSide(color: c.danger),
+                borderRadius: BorderRadius.circular(FfRadius.md),
               ),
-              subtitle: Text(
-                <String>[
-                  if (b.reason.isNotEmpty) b.reason,
-                  if (b.limit != null)
-                    s.f(RC.blockedRow, <String, Object>{
-                      'exposure': s.money(b.exposure, currency),
-                      'limit': s.money(b.limit!, currency),
-                    }),
-                ].join('\n'),
-              ),
-              onTap: () => _openCustomer(
-                context,
-                b.customerId,
-                customerName: b.customerName,
+              child: ListTile(
+                leading: Icon(Icons.block, color: c.danger),
+                title: Text(
+                  b.customerName.isEmpty ? b.customerId : b.customerName,
+                ),
+                subtitle: Text(
+                  <String>[
+                    if (b.reason.isNotEmpty) b.reason,
+                    if (b.limit != null)
+                      s.f(RC.blockedRow, <String, Object>{
+                        'exposure': s.money(b.exposure, currency),
+                        'limit': s.money(b.limit!, currency),
+                      }),
+                  ].join('\n'),
+                ),
+                onTap: () => _openCustomer(
+                  context,
+                  b.customerId,
+                  customerName: b.customerName,
+                ),
               ),
             ),
           ),
@@ -1045,7 +1047,7 @@ class ReceivableItemPage extends ConsumerWidget {
       ),
     );
     final String text = reason.text;
-    reason.dispose();
+    // Not disposed here: the dialog's field still uses it while the route animates out.
     if (ok == true) {
       await ctrl.setDispute(item.id, disputed: true, reason: text);
     }
