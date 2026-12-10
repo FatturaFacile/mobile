@@ -24,12 +24,18 @@ abstract final class RebateFormat {
       locale: intlLocale(languageCode),
       decimalDigits: 2,
     );
-    return '$currency ${f.format(value.round2().toDouble())}';
+    return '$currency ${_swiss(f.format(value.round2().toDouble()))}';
   }
+
+  /// intl's `*_CH` data groups with a plain apostrophe; the app prints `’`.
+  static String _swiss(String text) => text.replaceAll("'", '’');
 
   /// A quantity with up to three decimals.
   static String quantity(Dec value, String languageCode) =>
-      NumberFormat('#,##0.###', intlLocale(languageCode)).format(value.toDouble());
+      _swiss(
+        NumberFormat('#,##0.###', intlLocale(languageCode))
+            .format(value.toDouble()),
+      );
 
   /// `12.5%`, two decimals at most.
   static String percent(Dec value, String languageCode) =>
