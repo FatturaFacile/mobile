@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:fattura_facile/features/field_service/data/field_service_outbox.dart';
 import 'package:fattura_facile/features/field_service/data/field_service_repository.dart';
 import 'package:fattura_facile/features/field_service/domain/coverage_policy.dart';
@@ -268,8 +270,10 @@ FsmOperation conflict({
 /// A host app with a button that opens [page], so `Navigator.pop` has somewhere to go.
 Widget hostApp(Widget page, {Locale locale = const Locale('en')}) =>
     MaterialApp(
+      key: UniqueKey(),
       localizationsDelegates: testDelegates,
       locale: locale,
+      supportedLocales: testLocales,
       home: Builder(
         builder: (BuildContext context) => Scaffold(
           body: Center(
@@ -296,4 +300,13 @@ const List<LocalizationsDelegate<dynamic>> testDelegates =
     <LocalizationsDelegate<dynamic>>[
       GlobalMaterialLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
     ];
+
+const List<Locale> testLocales = <Locale>[
+  Locale('en'),
+  Locale('it'),
+  Locale('it', 'CH'),
+  Locale('de'),
+  Locale('fr'),
+];

@@ -15,7 +15,7 @@ import 'support.dart';
 Finder keyed(String key) => find.byKey(Key(key));
 
 Finder inKey(String key, String text) =>
-    find.descendant(of: keyed(key), matching: find.text(text));
+    find.descendant(of: keyed(key), matching: find.text(text), matchRoot: true);
 
 Future<void> pump(
   WidgetTester tester,
@@ -24,8 +24,10 @@ Future<void> pump(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      key: UniqueKey(),
       localizationsDelegates: testDelegates,
       locale: locale,
+      supportedLocales: testLocales,
       home: child,
     ),
   );

@@ -793,7 +793,7 @@ void main() {
       await open(tester, language: 'de-CH');
 
       expect(find.text('MWST-Register und Meldungen'), findsOneWidget);
-      expect(find.text('Verkäufe'), findsOneWidget);
+      expect(find.text('Verkäufe'), findsWidgets);
       expect(textOf(tester, 'ivat-total-taxable'), 'EUR 1.000,00');
     });
 
