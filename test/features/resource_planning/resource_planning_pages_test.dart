@@ -140,7 +140,7 @@ void main() {
           theme: ffThemeData(),
           home: Scaffold(
             body: CapacityHeatmapList(
-              heatmap: CapacityHeatmap.fromJson(<String, dynamic>{
+              heatmap: CapacityHeatmap.fromJson(const <String, dynamic>{
                 'from': '2030-03-04',
                 'to': '2030-03-10',
                 'granularity': 'week',
@@ -341,6 +341,10 @@ void main() {
           ),
         ),
       ];
+      // Tall surface: the candidate list builds lazily.
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(host(const ResourcePlanningHomePage()));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('rp-tab-candidates')));

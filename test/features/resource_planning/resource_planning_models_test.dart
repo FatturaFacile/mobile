@@ -69,7 +69,7 @@ void main() {
     });
 
     test('a skill keeps the certificate requirement', () {
-      final Skill s = Skill.fromJson(<String, dynamic>{
+      final Skill s = Skill.fromJson(const <String, dynamic>{
         'id': 's1',
         'category': 'Safety',
         'skill_name': 'Forklift',
@@ -84,7 +84,7 @@ void main() {
 
     test('an employee skill profile carries the proficiency and the certificate verdict', () {
       final EmployeeSkillProfile p = EmployeeSkillProfile.fromJson(
-        <String, dynamic>{
+        const <String, dynamic>{
           'id': 'p1',
           'employee_id': 'e1',
           'employee_name': 'Anna Rossi',
@@ -172,7 +172,7 @@ void main() {
 
     test('a capacity snapshot parses the weekly figures', () {
       final ResourceCapacitySnapshot s = ResourceCapacitySnapshot.fromJson(
-        <String, dynamic>{
+        const <String, dynamic>{
           'id': 'n1',
           'employee_id': 'e1',
           'week_start_date': '2030-03-04',
@@ -207,7 +207,7 @@ void main() {
     });
 
     test('missing thresholds fall back to 80 and 100', () {
-      final CapacityHeatmap m = CapacityHeatmap.fromJson(<String, dynamic>{
+      final CapacityHeatmap m = CapacityHeatmap.fromJson(const <String, dynamic>{
         'from': '2030-03-04',
         'to': '2030-03-10',
         'granularity': 'day',

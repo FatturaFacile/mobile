@@ -99,7 +99,10 @@ void main() {
       ]..sort();
       expect(list, const <Money>[Money(1), Money(2), Money(3)]);
       expect(const Money(5) == const Money(5), isTrue);
-      expect(<Money>{const Money(5), const Money(5)}.length, 1);
+      final Set<Money> set = <Money>{}
+        ..add(const Money(5))
+        ..add(const Money(5));
+      expect(set.length, 1);
     });
   });
 

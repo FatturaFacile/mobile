@@ -50,11 +50,11 @@ void main() {
 
     test('a project label joins number and name, or is the name alone', () {
       expect(
-        ProjectRef.fromJson(<String, dynamic>{'id': 'p1', 'name': 'Relaunch', 'project_number': 'P-001'}).label,
+        ProjectRef.fromJson(const <String, dynamic>{'id': 'p1', 'name': 'Relaunch', 'project_number': 'P-001'}).label,
         'P-001 - Relaunch',
       );
       expect(
-        ProjectRef.fromJson(<String, dynamic>{'id': 'p1', 'name': 'Relaunch'}).label,
+        ProjectRef.fromJson(const <String, dynamic>{'id': 'p1', 'name': 'Relaunch'}).label,
         'Relaunch',
       );
     });
@@ -247,10 +247,10 @@ void main() {
   group('utilization targets', () {
     test('a target without department and cost center is the tenant default', () {
       expect(
-        UtilizationTarget.fromJson(<String, dynamic>{'id': 't1', 'department_id': null, 'cost_center_id': null, 'target_percent': 70}).isDefault,
+        UtilizationTarget.fromJson(const <String, dynamic>{'id': 't1', 'department_id': null, 'cost_center_id': null, 'target_percent': 70}).isDefault,
         isTrue,
       );
-      final UtilizationTarget dept = UtilizationTarget.fromJson(<String, dynamic>{
+      final UtilizationTarget dept = UtilizationTarget.fromJson(const <String, dynamic>{
         'id': 't2',
         'department_id': 'd1',
         'target_percent': '65.5',
@@ -281,7 +281,7 @@ void main() {
 
   group('local holidays', () {
     test('a holiday is parsed and shows MM-DD, or the full date for a one-off', () {
-      final LocalHoliday yearly = LocalHoliday.fromJson(<String, dynamic>{
+      final LocalHoliday yearly = LocalHoliday.fromJson(const <String, dynamic>{
         'id': 'h1',
         'country': 'CH',
         'region_code': 'TI',
@@ -291,7 +291,7 @@ void main() {
         'name': 'San Giuseppe',
         'day_fraction': 1,
       });
-      final LocalHoliday oneOff = LocalHoliday.fromJson(<String, dynamic>{
+      final LocalHoliday oneOff = LocalHoliday.fromJson(const <String, dynamic>{
         'id': 'h2',
         'country': 'IT',
         'month': 12,

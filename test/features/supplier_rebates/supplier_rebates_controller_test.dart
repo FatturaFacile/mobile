@@ -148,9 +148,10 @@ void main() {
     });
 
     test('online approval is sent with the proposal version and the proposal is refreshed', () async {
-      repo.statusAfterAction = ProposalStatus.approved;
       final ProposalDetailController ctrl = container.read(proposalDetailProvider.notifier);
       await ctrl.load('p1');
+      // Set after the load: the fake applies it to every refresh.
+      repo.statusAfterAction = ProposalStatus.approved;
 
       await ctrl.act(ProposalAction.approve);
 
