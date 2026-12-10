@@ -600,7 +600,7 @@ class _CustomerCreditPageState extends ConsumerState<CustomerCreditPage> {
             if (credit != null) ...<Widget>[
               CreditBlockBanner(position: credit),
               for (final CreditOverride o in credit.activeOverrides(now))
-                _OverrideCard(override: o),
+                _OverrideCard(creditOverride: o),
               _CreditCard(position: credit, currency: currency),
             ],
             if (st.risk != null) _RiskRow(risk: st.risk!),
@@ -658,26 +658,28 @@ class _CustomerCreditPageState extends ConsumerState<CustomerCreditPage> {
 }
 
 class _OverrideCard extends StatelessWidget {
-  const _OverrideCard({required this.override});
+  const _OverrideCard({required this.creditOverride});
 
-  final CreditOverride override;
+  final CreditOverride creditOverride;
 
   @override
   Widget build(BuildContext context) {
     final ReceivablesStrings s = ReceivablesStrings.of(context);
     final FfColors c = receivablesColors(context);
     final List<String> lines = <String>[
-      s.overrideScope(override.scope),
-      if (override.expiresAt != null)
+      s.overrideScope(creditOverride.scope),
+      if (creditOverride.expiresAt != null)
         s.f(RC.overrideUntil, <String, Object>{
-          'date': s.date(override.expiresAt),
+          'date': s.date(creditOverride.expiresAt),
         }),
-      if (override.authorizedBy != null)
-        s.f(RC.overrideBy, <String, Object>{'name': override.authorizedBy!}),
-      if (override.reason.isNotEmpty) override.reason,
+      if (creditOverride.authorizedBy != null)
+        s.f(RC.overrideBy, <String, Object>{
+          'name': creditOverride.authorizedBy!,
+        }),
+      if (creditOverride.reason.isNotEmpty) creditOverride.reason,
     ];
     return Container(
-      key: Key('override-${override.id}'),
+      key: Key('override-${creditOverride.id}'),
       margin: const EdgeInsets.only(bottom: FfSpace.space3),
       padding: const EdgeInsets.all(FfSpace.space3),
       decoration: BoxDecoration(
