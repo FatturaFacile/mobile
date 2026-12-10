@@ -241,10 +241,7 @@ class RebateTier {
 /// A tier with the threshold of the next one, as served in `progress.tiers`.
 @immutable
 class TierBand {
-  const TierBand({
-    required this.tier,
-    this.maxThreshold,
-  });
+  const TierBand({required this.tier, this.maxThreshold});
 
   factory TierBand.fromJson(Map<String, dynamic> json) => TierBand(
     tier: RebateTier.fromJson(json),

@@ -8,20 +8,42 @@ import 'fixtures.dart';
 void main() {
   group('locale tables', () {
     test('every language defines every label, none of them empty', () {
-      expect(supplierRebatesLocaleTables.keys, unorderedEquals(<String>['it', 'en', 'de', 'fr']));
-      for (final MapEntry<String, Map<RB, String>> table in supplierRebatesLocaleTables.entries) {
+      expect(
+        supplierRebatesLocaleTables.keys,
+        unorderedEquals(<String>['it', 'en', 'de', 'fr']),
+      );
+      for (final MapEntry<String, Map<RB, String>> table
+          in supplierRebatesLocaleTables.entries) {
         for (final RB key in RB.values) {
-          expect(table.value[key], isNotNull, reason: '${table.key} misses $key');
-          expect(table.value[key]!.trim(), isNotEmpty, reason: '${table.key} empty $key');
+          expect(
+            table.value[key],
+            isNotNull,
+            reason: '${table.key} misses $key',
+          );
+          expect(
+            table.value[key]!.trim(),
+            isNotEmpty,
+            reason: '${table.key} empty $key',
+          );
         }
-        expect(table.value.length, RB.values.length, reason: '${table.key} has extra keys');
+        expect(
+          table.value.length,
+          RB.values.length,
+          reason: '${table.key} has extra keys',
+        );
       }
     });
 
     test('the translations of a label differ between the languages that must differ', () {
-      for (final RB key in <RB>[RB.title, RB.approve, RB.blanketBalance, RB.errorOffline]) {
+      for (final RB key in <RB>[
+        RB.title,
+        RB.approve,
+        RB.blanketBalance,
+        RB.errorOffline,
+      ]) {
         final Set<String> texts = <String>{
-          for (final Map<RB, String> t in supplierRebatesLocaleTables.values) t[key]!,
+          for (final Map<RB, String> t in supplierRebatesLocaleTables.values)
+            t[key]!,
         };
         expect(texts.length, greaterThan(1), reason: '$key is not translated');
       }
@@ -48,14 +70,17 @@ void main() {
   });
 
   group('language selection', () {
-    test('regional tags pick their language: it-CH, it-IT, de-CH, fr-CH, en', () {
-      expect(const SupplierRebatesStrings('it-CH')(RB.approve), 'Approva');
-      expect(const SupplierRebatesStrings('it_IT')(RB.approve), 'Approva');
-      expect(const SupplierRebatesStrings('de-CH')(RB.approve), 'Genehmigen');
-      expect(const SupplierRebatesStrings('fr-CH')(RB.approve), 'Approuver');
-      expect(const SupplierRebatesStrings('en')(RB.approve), 'Approve');
-      expect(const SupplierRebatesStrings('DE')(RB.approve), 'Genehmigen');
-    });
+    test(
+      'regional tags pick their language: it-CH, it-IT, de-CH, fr-CH, en',
+      () {
+        expect(const SupplierRebatesStrings('it-CH')(RB.approve), 'Approva');
+        expect(const SupplierRebatesStrings('it_IT')(RB.approve), 'Approva');
+        expect(const SupplierRebatesStrings('de-CH')(RB.approve), 'Genehmigen');
+        expect(const SupplierRebatesStrings('fr-CH')(RB.approve), 'Approuver');
+        expect(const SupplierRebatesStrings('en')(RB.approve), 'Approve');
+        expect(const SupplierRebatesStrings('DE')(RB.approve), 'Genehmigen');
+      },
+    );
 
     test('an unknown language falls back to English', () {
       expect(const SupplierRebatesStrings('rm')(RB.approve), 'Approve');
@@ -108,22 +133,48 @@ void main() {
     });
 
     test('error messages use the problem detail when the server sent one', () {
-      expect(s.error(const RebateException(RebateErrorKind.offline)), 'No connection');
-      expect(s.error(const RebateException(RebateErrorKind.invalid)), 'Not allowed in the current state');
       expect(
-        s.error(const RebateException(RebateErrorKind.invalid, detail: 'Version conflict')),
+        s.error(const RebateException(RebateErrorKind.offline)),
+        'No connection',
+      );
+      expect(
+        s.error(const RebateException(RebateErrorKind.invalid)),
+        'Not allowed in the current state',
+      );
+      expect(
+        s.error(
+          const RebateException(
+            RebateErrorKind.invalid,
+            detail: 'Version conflict',
+          ),
+        ),
         'Version conflict',
       );
-      expect(s.error(const RebateException(RebateErrorKind.forbidden)), isNotEmpty);
-      expect(s.error(const RebateException(RebateErrorKind.notFound)), isNotEmpty);
-      expect(s.error(const RebateException(RebateErrorKind.unknown)), isNotEmpty);
+      expect(
+        s.error(const RebateException(RebateErrorKind.forbidden)),
+        isNotEmpty,
+      );
+      expect(
+        s.error(const RebateException(RebateErrorKind.notFound)),
+        isNotEmpty,
+      );
+      expect(
+        s.error(const RebateException(RebateErrorKind.unknown)),
+        isNotEmpty,
+      );
     });
   });
 
   group('RebateFormat', () {
     test('money follows the Swiss separators of it, de and fr and the plain ones of English', () {
-      expect(RebateFormat.money(d('1234567.5'), 'CHF', 'en'), 'CHF 1,234,567.50');
-      expect(RebateFormat.money(d('1234567.5'), 'CHF', 'de-CH'), 'CHF 1’234’567.50');
+      expect(
+        RebateFormat.money(d('1234567.5'), 'CHF', 'en'),
+        'CHF 1,234,567.50',
+      );
+      expect(
+        RebateFormat.money(d('1234567.5'), 'CHF', 'de-CH'),
+        'CHF 1’234’567.50',
+      );
       expect(RebateFormat.money(d('1234.5'), 'CHF', 'it-CH'), 'CHF 1’234.50');
       // Italy keeps the Italian conventions.
       expect(RebateFormat.money(d('1234.5'), 'EUR', 'it_IT'), 'EUR 1.234,50');

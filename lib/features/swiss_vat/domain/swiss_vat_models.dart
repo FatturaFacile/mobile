@@ -4,10 +4,7 @@ import '../../general_ledger/domain/gl_amount.dart';
 
 /// RBAC module keys that unlock the Swiss VAT (MWST / IVA / TVA) workspace.
 const String swissVatModule = 'swiss_vat';
-const Set<String> swissVatModules = <String>{
-  swissVatModule,
-  'swiss_mwst',
-};
+const Set<String> swissVatModules = <String>{swissVatModule, 'swiss_mwst'};
 
 // --- Parsing helpers -----------------------------------------------------------------------------------------------
 
@@ -384,7 +381,9 @@ class SwissVatConfig {
   factory SwissVatConfig.fromJson(Map<String, dynamic> j) => SwissVatConfig(
     id: _str(j['id']),
     uidMwst: _strOrNull(j['uid_mwst']),
-    accountingMethod: SwissVatMethod.fromWire(_strOrNull(j['accounting_method'])),
+    accountingMethod: SwissVatMethod.fromWire(
+      _strOrNull(j['accounting_method']),
+    ),
     considerationBasis: SwissVatConsiderationBasis.fromWire(
       _strOrNull(j['consideration_basis']),
     ),
@@ -514,7 +513,9 @@ class AfcBoxLine {
     labelKey: _str(j['label_key']),
     label: _str(j['label']),
     amount: amountFromJson(j['amount']),
-    baseAmount: j['base_amount'] == null ? null : amountFromJson(j['base_amount']),
+    baseAmount: j['base_amount'] == null
+        ? null
+        : amountFromJson(j['base_amount']),
     ratePercent: _strOrNull(j['rate_percent']),
     taxAmount: j['tax_amount'] == null ? null : amountFromJson(j['tax_amount']),
     epochBoxAlias: _strOrNull(j['epoch_box_alias']),
@@ -605,11 +606,15 @@ class QuadraturaReport {
       checks: list,
       blockersCount: _int(
         j['blockers_count'],
-        list.where((QuadraturaCheck c) => !c.passed && c.severity == 'blocker').length,
+        list
+            .where((QuadraturaCheck c) => !c.passed && c.severity == 'blocker')
+            .length,
       ),
       warningsCount: _int(
         j['warnings_count'],
-        list.where((QuadraturaCheck c) => !c.passed && c.severity == 'warning').length,
+        list
+            .where((QuadraturaCheck c) => !c.passed && c.severity == 'warning')
+            .length,
       ),
     );
   }
@@ -678,7 +683,9 @@ class SwissVatReturn {
     periodLabel: _str(j['period_label']),
     periodFrom: _date(j['period_from']),
     periodTo: _date(j['period_to']),
-    accountingMethod: SwissVatMethod.fromWire(_strOrNull(j['accounting_method'])),
+    accountingMethod: SwissVatMethod.fromWire(
+      _strOrNull(j['accounting_method']),
+    ),
     considerationBasis: SwissVatConsiderationBasis.fromWire(
       _strOrNull(j['consideration_basis']),
     ),
@@ -748,9 +755,8 @@ class SwissVatReturn {
   final DateTime? finalizedAt;
   final String? suissetaxReference;
 
-  Amount4 get netBalance => box500PayableAmount > 0
-      ? box500PayableAmount
-      : -box510CreditAmount;
+  Amount4 get netBalance =>
+      box500PayableAmount > 0 ? box500PayableAmount : -box510CreditAmount;
 
   SwissVatReturn withReconciliation(
     QuadraturaReport report,
@@ -852,7 +858,9 @@ class BezugsteuerEntry {
     supplierCountry: _str(j['supplier_country'], 'XX'),
     invoiceNumber: _strOrNull(j['invoice_number']),
     invoiceDate: _date(j['invoice_date']),
-    serviceCategory: BezugsteuerCategory.fromWire(_strOrNull(j['service_category'])),
+    serviceCategory: BezugsteuerCategory.fromWire(
+      _strOrNull(j['service_category']),
+    ),
     description: _str(j['description']),
     netAmountChf: amountFromJson(j['net_amount_chf']),
     vatRatePercent: _str(j['vat_rate_percent'], '8.10'),
@@ -997,7 +1005,9 @@ class InputTaxAdjustment {
         description: _str(j['description']),
         originalCostChf: _strOrNull(j['original_cost_chf']),
         originalVatRate: _strOrNull(j['original_vat_rate']),
-        yearsElapsed: j['years_elapsed'] is int ? j['years_elapsed'] as int : null,
+        yearsElapsed: j['years_elapsed'] is int
+            ? j['years_elapsed'] as int
+            : null,
         adjustmentAmountChf: amountFromJson(j['adjustment_amount_chf']),
         legalBasis: _str(j['legal_basis'], 'Art. 31 LIVA'),
         status: _str(j['status'], 'draft'),

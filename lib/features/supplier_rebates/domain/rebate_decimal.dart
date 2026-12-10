@@ -95,7 +95,9 @@ class Dec implements Comparable<Dec> {
     final Dec r = round2();
     final String digits = r.units.abs().toString().padLeft(scale + 1, '0');
     final String whole = digits.substring(0, digits.length - scale);
-    final String cents = digits.substring(digits.length - scale).substring(0, 2);
+    final String cents = digits
+        .substring(digits.length - scale)
+        .substring(0, 2);
     return '${r.isNegative ? '-' : ''}$whole.$cents';
   }
 

@@ -34,60 +34,66 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('refreshes returns + reconciliation and falls back to Drift cache offline', () async {
-    adapter.handler = (RequestOptions o) {
-      if (o.path == '/swiss-vat/returns') {
-        return json(200, swissEnvelope(<dynamic>[returnJson()]));
-      }
-      if (o.path == '/swiss-vat/returns/ret-1/reconciliation') {
-        return json(200, swissEnvelope(returnJson()));
-      }
-      return json(200, swissEnvelope(<dynamic>[]));
-    };
+  test(
+    'refreshes returns + reconciliation and falls back to Drift cache offline',
+    () async {
+      adapter.handler = (RequestOptions o) {
+        if (o.path == '/swiss-vat/returns') {
+          return json(200, swissEnvelope(<dynamic>[returnJson()]));
+        }
+        if (o.path == '/swiss-vat/returns/ret-1/reconciliation') {
+          return json(200, swissEnvelope(returnJson()));
+        }
+        return json(200, swissEnvelope(<dynamic>[]));
+      };
 
-    final List<SwissVatReturn> rets = await repo.refreshReturns('t1', 2026);
-    expect(rets.single.periodLabel, '2026-Q1');
+      final List<SwissVatReturn> rets = await repo.refreshReturns('t1', 2026);
+      expect(rets.single.periodLabel, '2026-Q1');
 
-    final SwissVatReturn detailed = await repo.refreshReconciliation(
-      't1',
-      'ret-1',
-    );
-    expect(detailed.boxSchedule.length, 2);
+      final SwissVatReturn detailed = await repo.refreshReconciliation(
+        't1',
+        'ret-1',
+      );
+      expect(detailed.boxSchedule.length, 2);
 
-    adapter.handler = _offline;
-    final List<SwissVatReturn> cached = await repo.cachedReturns('t1', 2026);
-    expect(cached.single.boxSchedule.length, 2);
-  });
+      adapter.handler = _offline;
+      final List<SwissVatReturn> cached = await repo.cachedReturns('t1', 2026);
+      expect(cached.single.boxSchedule.length, 2);
+    },
+  );
 
-  test('queues Bezugsteuer creation offline and rejects domestic CH/LI', () async {
-    final SwissVatActionOutcome domestic = await repo.createBezugsteuer(
-      't1',
-      BezugsteuerDraft(
-        supplierName: 'Zurich AG',
-        supplierCountry: 'CH',
-        invoiceDate: DateTime(2026, 2, 15),
-        description: 'Domestic service',
-        netAmountChf: 500,
-      ),
-    );
-    expect(domestic.status, SwissVatActionStatus.rejected);
+  test(
+    'queues Bezugsteuer creation offline and rejects domestic CH/LI',
+    () async {
+      final SwissVatActionOutcome domestic = await repo.createBezugsteuer(
+        't1',
+        BezugsteuerDraft(
+          supplierName: 'Zurich AG',
+          supplierCountry: 'CH',
+          invoiceDate: DateTime(2026, 2, 15),
+          description: 'Domestic service',
+          netAmountChf: 500,
+        ),
+      );
+      expect(domestic.status, SwissVatActionStatus.rejected);
 
-    adapter.handler = _offline;
-    final SwissVatActionOutcome queued = await repo.createBezugsteuer(
-      't1',
-      BezugsteuerDraft(
-        supplierName: 'AWS EMEA',
-        supplierCountry: 'LU',
-        invoiceDate: DateTime(2026, 2, 15),
-        description: 'Cloud SaaS',
-        netAmountChf: 1000,
-      ),
-    );
-    expect(queued.status, SwissVatActionStatus.queued);
+      adapter.handler = _offline;
+      final SwissVatActionOutcome queued = await repo.createBezugsteuer(
+        't1',
+        BezugsteuerDraft(
+          supplierName: 'AWS EMEA',
+          supplierCountry: 'LU',
+          invoiceDate: DateTime(2026, 2, 15),
+          description: 'Cloud SaaS',
+          netAmountChf: 1000,
+        ),
+      );
+      expect(queued.status, SwissVatActionStatus.queued);
 
-    final List<BezugsteuerEntry> cached = await repo.cachedBezugsteuer('t1');
-    expect(cached.single.supplierCountry, 'LU');
-    expect(cached.single.afcBox, '383');
-    expect(cached.single.pending, isTrue);
-  });
+      final List<BezugsteuerEntry> cached = await repo.cachedBezugsteuer('t1');
+      expect(cached.single.supplierCountry, 'LU');
+      expect(cached.single.afcBox, '383');
+      expect(cached.single.pending, isTrue);
+    },
+  );
 }

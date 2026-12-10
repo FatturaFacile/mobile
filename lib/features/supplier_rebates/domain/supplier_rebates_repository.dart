@@ -14,9 +14,15 @@ abstract interface class SupplierRebatesRepository {
   /// One agreement with its contributions.
   Future<RebateAgreement> refreshAgreement(String tenantId, String id);
 
-  Future<AgreementProgress?> cachedProgress(String tenantId, String agreementId);
+  Future<AgreementProgress?> cachedProgress(
+    String tenantId,
+    String agreementId,
+  );
 
-  Future<AgreementProgress> refreshProgress(String tenantId, String agreementId);
+  Future<AgreementProgress> refreshProgress(
+    String tenantId,
+    String agreementId,
+  );
 
   Future<List<AccrualRun>> cachedRuns(String tenantId, String agreementId);
 

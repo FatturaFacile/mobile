@@ -57,22 +57,25 @@ void main() {
   group('retroactive scale', () {
     final List<RebateTier> tiers = scale();
 
-    test('volume below the first tier earns nothing and points at tier one', () {
-      final TierProgress p = TierProgressCalculator.progress(
-        tiers,
-        d('50000'),
-        TierMode.retroactive,
-      );
+    test(
+      'volume below the first tier earns nothing and points at tier one',
+      () {
+        final TierProgress p = TierProgressCalculator.progress(
+          tiers,
+          d('50000'),
+          TierMode.retroactive,
+        );
 
-      expect(p.currentTier, isNull);
-      expect(p.belowFirstTier, isTrue);
-      expect(p.nextTier!.threshold, d('100000'));
-      expect(fixed(p.accruedRebate), '0.00');
-      expect(fixed(p.distanceToNext!), '50000.00');
-      expect(fixed(p.progressPercent), '50.00');
-      expect(fixed(p.projectedRebateAtNext!), '2000.00');
-      expect(fixed(p.projectedGain!), '2000.00');
-    });
+        expect(p.currentTier, isNull);
+        expect(p.belowFirstTier, isTrue);
+        expect(p.nextTier!.threshold, d('100000'));
+        expect(fixed(p.accruedRebate), '0.00');
+        expect(fixed(p.distanceToNext!), '50000.00');
+        expect(fixed(p.progressPercent), '50.00');
+        expect(fixed(p.projectedRebateAtNext!), '2000.00');
+        expect(fixed(p.projectedGain!), '2000.00');
+      },
+    );
 
     test('zero volume is below every tier', () {
       final TierProgress p = TierProgressCalculator.progress(
@@ -87,22 +90,25 @@ void main() {
       expect(fixed(p.distanceToNext!), '100000.00');
     });
 
-    test('the rate of the highest tier reached applies to the whole volume', () {
-      final TierProgress p = TierProgressCalculator.progress(
-        tiers,
-        d('120000'),
-        TierMode.retroactive,
-      );
+    test(
+      'the rate of the highest tier reached applies to the whole volume',
+      () {
+        final TierProgress p = TierProgressCalculator.progress(
+          tiers,
+          d('120000'),
+          TierMode.retroactive,
+        );
 
-      expect(p.currentTier!.ratePercent, d('2'));
-      expect(fixed(p.accruedRebate), '2400.00');
-      expect(p.nextTier!.threshold, d('250000'));
-      expect(fixed(p.distanceToNext!), '130000.00');
-      expect(fixed(p.progressPercent), '13.33');
-      // 250000 * 3% + 500 flat
-      expect(fixed(p.projectedRebateAtNext!), '8000.00');
-      expect(fixed(p.projectedGain!), '5600.00');
-    });
+        expect(p.currentTier!.ratePercent, d('2'));
+        expect(fixed(p.accruedRebate), '2400.00');
+        expect(p.nextTier!.threshold, d('250000'));
+        expect(fixed(p.distanceToNext!), '130000.00');
+        expect(fixed(p.progressPercent), '13.33');
+        // 250000 * 3% + 500 flat
+        expect(fixed(p.projectedRebateAtNext!), '8000.00');
+        expect(fixed(p.projectedGain!), '5600.00');
+      },
+    );
 
     test('the flat amount of the highest tier is added once', () {
       final TierProgress p = TierProgressCalculator.progress(
@@ -156,7 +162,13 @@ void main() {
       ];
 
       expect(
-        fixed(TierProgressCalculator.rebateOn(shuffled, d('300000'), TierMode.retroactive)),
+        fixed(
+          TierProgressCalculator.rebateOn(
+            shuffled,
+            d('300000'),
+            TierMode.retroactive,
+          ),
+        ),
         '9500.00',
       );
       expect(tiers.first.threshold, d('100000'));
@@ -167,8 +179,26 @@ void main() {
         RebateTier(threshold: d('1000'), ratePercent: d('1')),
       ];
 
-      expect(fixed(TierProgressCalculator.rebateOn(one, d('1000.50'), TierMode.retroactive)), '10.01');
-      expect(fixed(TierProgressCalculator.rebateOn(one, d('1000.49'), TierMode.retroactive)), '10.00');
+      expect(
+        fixed(
+          TierProgressCalculator.rebateOn(
+            one,
+            d('1000.50'),
+            TierMode.retroactive,
+          ),
+        ),
+        '10.01',
+      );
+      expect(
+        fixed(
+          TierProgressCalculator.rebateOn(
+            one,
+            d('1000.49'),
+            TierMode.retroactive,
+          ),
+        ),
+        '10.00',
+      );
     });
 
     test('top rate is the rate of the highest tier reached', () {
@@ -177,7 +207,8 @@ void main() {
     });
 
     test('matches the figures the server serves for the same volume', () {
-      final TierProgress server = AgreementProgress.fromJson(progressJson()).tier!;
+      final TierProgress server = AgreementProgress.fromJson(progressJson())
+          .tier!;
       final TierProgress local = TierProgressCalculator.progress(
         agreement().tiers,
         d('120000.00'),
@@ -211,22 +242,43 @@ void main() {
       expect(fixed(p.projectedGain!), '3100.00');
     });
 
-    test('each band earns its own rate and the flats of all tiers reached add up', () {
-      expect(
-        fixed(TierProgressCalculator.rebateOn(tiers, d('300000'), TierMode.incremental)),
-        // 150000 * 2% + (50000 * 3% + 500)
-        '5000.00',
-      );
-      expect(
-        fixed(TierProgressCalculator.rebateOn(tiers, d('600000'), TierMode.incremental)),
-        // 150000 * 2% + (250000 * 3% + 500) + (100000 * 4% + 1000)
-        '16000.00',
-      );
-    });
+    test(
+      'each band earns its own rate and the flats of all tiers reached add up',
+      () {
+        expect(
+          fixed(
+            TierProgressCalculator.rebateOn(
+              tiers,
+              d('300000'),
+              TierMode.incremental,
+            ),
+          ),
+          // 150000 * 2% + (50000 * 3% + 500)
+          '5000.00',
+        );
+        expect(
+          fixed(
+            TierProgressCalculator.rebateOn(
+              tiers,
+              d('600000'),
+              TierMode.incremental,
+            ),
+          ),
+          // 150000 * 2% + (250000 * 3% + 500) + (100000 * 4% + 1000)
+          '16000.00',
+        );
+      },
+    );
 
     test('below the first tier earns nothing', () {
       expect(
-        fixed(TierProgressCalculator.rebateOn(tiers, d('99999.99'), TierMode.incremental)),
+        fixed(
+          TierProgressCalculator.rebateOn(
+            tiers,
+            d('99999.99'),
+            TierMode.incremental,
+          ),
+        ),
         '0.00',
       );
     });
@@ -249,13 +301,28 @@ void main() {
     final Dec bonus = d('2500');
 
     test('is earned once the volume reaches the target', () {
-      expect(fixed(TierProgressCalculator.fixedBonusOn(target, bonus, d('49999.99'))), '0.00');
-      expect(fixed(TierProgressCalculator.fixedBonusOn(target, bonus, d('50000'))), '2500.00');
-      expect(fixed(TierProgressCalculator.fixedBonusOn(target, bonus, d('90000'))), '2500.00');
+      expect(
+        fixed(
+          TierProgressCalculator.fixedBonusOn(target, bonus, d('49999.99')),
+        ),
+        '0.00',
+      );
+      expect(
+        fixed(TierProgressCalculator.fixedBonusOn(target, bonus, d('50000'))),
+        '2500.00',
+      );
+      expect(
+        fixed(TierProgressCalculator.fixedBonusOn(target, bonus, d('90000'))),
+        '2500.00',
+      );
     });
 
     test('shows distance and progress below the target', () {
-      final BonusProgress p = TierProgressCalculator.bonusProgress(target, bonus, d('30000'));
+      final BonusProgress p = TierProgressCalculator.bonusProgress(
+        target,
+        bonus,
+        d('30000'),
+      );
 
       expect(p.reached, isFalse);
       expect(fixed(p.distanceToTarget), '20000.00');
@@ -263,8 +330,16 @@ void main() {
     });
 
     test('reaching the target clears the distance and caps the progress', () {
-      final BonusProgress at = TierProgressCalculator.bonusProgress(target, bonus, d('50000'));
-      final BonusProgress over = TierProgressCalculator.bonusProgress(target, bonus, d('70000'));
+      final BonusProgress at = TierProgressCalculator.bonusProgress(
+        target,
+        bonus,
+        d('50000'),
+      );
+      final BonusProgress over = TierProgressCalculator.bonusProgress(
+        target,
+        bonus,
+        d('70000'),
+      );
 
       expect(at.reached, isTrue);
       expect(fixed(at.distanceToTarget), '0.00');
@@ -274,14 +349,22 @@ void main() {
     });
 
     test('zero volume never reaches a target', () {
-      final BonusProgress p = TierProgressCalculator.bonusProgress(target, bonus, Dec.zero);
+      final BonusProgress p = TierProgressCalculator.bonusProgress(
+        target,
+        bonus,
+        Dec.zero,
+      );
 
       expect(p.reached, isFalse);
       expect(fixed(p.progressPercent), '0.00');
     });
 
     test('a zero target counts as complete', () {
-      final BonusProgress p = TierProgressCalculator.bonusProgress(Dec.zero, bonus, Dec.zero);
+      final BonusProgress p = TierProgressCalculator.bonusProgress(
+        Dec.zero,
+        bonus,
+        Dec.zero,
+      );
 
       expect(fixed(p.progressPercent), '100.00');
     });
@@ -301,20 +384,35 @@ void main() {
       final RebateAgreement bonus = agreement(type: 'fixed_bonus');
 
       expect(TierProgressCalculator.forAgreement(bonus, d('1')), isNull);
-      expect(fixed(TierProgressCalculator.bonusForAgreement(bonus, d('30000'))!.distanceToTarget), '20000.00');
-      expect(TierProgressCalculator.bonusForAgreement(agreement(), d('1')), isNull);
+      expect(
+        fixed(
+          TierProgressCalculator.bonusForAgreement(
+            bonus,
+            d('30000'),
+          )!.distanceToTarget,
+        ),
+        '20000.00',
+      );
+      expect(
+        TierProgressCalculator.bonusForAgreement(agreement(), d('1')),
+        isNull,
+      );
     });
 
     test('falls back to the scale of the progress payload when the agreement has none', () {
       final RebateAgreement bare = RebateAgreement.fromJson(
         agreementJson(tiers: <Map<String, dynamic>>[]),
       );
-      final AgreementProgress progress = AgreementProgress.fromJson(progressJson());
+      final AgreementProgress progress = AgreementProgress.fromJson(
+        progressJson(),
+      );
 
       final TierProgress p = TierProgressCalculator.forAgreement(
         bare,
         d('120000'),
-        fallbackTiers: <RebateTier>[for (final TierBand b in progress.tiers) b.tier],
+        fallbackTiers: <RebateTier>[
+          for (final TierBand b in progress.tiers) b.tier,
+        ],
       )!;
 
       expect(fixed(p.accruedRebate), '2400.00');

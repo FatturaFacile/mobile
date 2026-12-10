@@ -4,29 +4,32 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('SwissVatStrings 5-locale parity', () {
-    test('defines all keys non-empty across it-CH, it-IT, de-CH, fr-CH, and en', () {
-      expect(
-        swissVatLocaleTables.keys,
-        unorderedEquals(<String>['it-CH', 'it-IT', 'de-CH', 'fr-CH', 'en']),
-      );
+    test(
+      'defines all keys non-empty across it-CH, it-IT, de-CH, fr-CH, and en',
+      () {
+        expect(
+          swissVatLocaleTables.keys,
+          unorderedEquals(<String>['it-CH', 'it-IT', 'de-CH', 'fr-CH', 'en']),
+        );
 
-      for (final MapEntry<String, Map<SV, String>> entry
-          in swissVatLocaleTables.entries) {
-        for (final SV key in SV.values) {
-          expect(
-            entry.value[key],
-            isNotNull,
-            reason: '${entry.key} missing $key',
-          );
-          expect(
-            entry.value[key]!.trim(),
-            isNotEmpty,
-            reason: '${entry.key} empty $key',
-          );
+        for (final MapEntry<String, Map<SV, String>> entry
+            in swissVatLocaleTables.entries) {
+          for (final SV key in SV.values) {
+            expect(
+              entry.value[key],
+              isNotNull,
+              reason: '${entry.key} missing $key',
+            );
+            expect(
+              entry.value[key]!.trim(),
+              isNotEmpty,
+              reason: '${entry.key} empty $key',
+            );
+          }
+          expect(entry.value.length, SV.values.length);
         }
-        expect(entry.value.length, SV.values.length);
-      }
-    });
+      },
+    );
 
     test('resolves all five target locales and adjustment labels without fallback gaps', () {
       for (final String locale in <String>[

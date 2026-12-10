@@ -156,7 +156,8 @@ class AllocationsController
     String employeeId,
   ) => _mutate(
     allocation,
-    () => _repo.rebalance(allocation.id, RebalanceRequest.reassignTo(employeeId)),
+    () =>
+        _repo.rebalance(allocation.id, RebalanceRequest.reassignTo(employeeId)),
   );
 
   /// Applies any rebalance (resize, shift, reassign, split); a split puts both parts on the agenda.
@@ -213,7 +214,9 @@ class AllocationsController
       };
       state = state.loaded(
         _sorted(<ResourceAllocation>[
-          ...current.where((ResourceAllocation a) => !replacedIds.contains(a.id)),
+          ...current.where(
+            (ResourceAllocation a) => !replacedIds.contains(a.id),
+          ),
           ...result.allocations,
         ]),
       );
@@ -299,9 +302,9 @@ class CandidatesController extends Notifier<CandidatesState> {
       final List<Candidate> found = await _repo.searchCandidates(query);
       state = state.copyWith(
         searching: false,
-        candidates: () => <Candidate>[
-          ...found,
-        ]..sort((Candidate a, Candidate b) => b.score.compareTo(a.score)),
+        candidates: () =>
+            <Candidate>[...found]
+              ..sort((Candidate a, Candidate b) => b.score.compareTo(a.score)),
       );
     } on Object catch (e) {
       state = state.copyWith(searching: false, error: () => _asException(e));
@@ -334,11 +337,7 @@ class UtilizationController extends Notifier<PlanningLoad<UtilizationReport>> {
     final DateTime to = DateTime.utc(now.year, now.month + 1, 0);
     try {
       state = state.loaded(
-        await _repo.utilization(
-          from: ymd(from),
-          to: ymd(to),
-          groupBy: groupBy,
-        ),
+        await _repo.utilization(from: ymd(from), to: ymd(to), groupBy: groupBy),
       );
     } on Object catch (e) {
       state = state.failed(_asException(e));
@@ -472,11 +471,11 @@ class SkillsController extends Notifier<PlanningLoad<List<Skill>>> {
     );
   });
 
-  List<Skill> _sorted(List<Skill> rows) =>
-      <Skill>[...rows]..sort((Skill a, Skill b) {
-        final int byCategory = a.category.compareTo(b.category);
-        return byCategory != 0 ? byCategory : a.skillName.compareTo(b.skillName);
-      });
+  List<Skill> _sorted(List<Skill> rows) => <Skill>[...rows]
+    ..sort((Skill a, Skill b) {
+      final int byCategory = a.category.compareTo(b.category);
+      return byCategory != 0 ? byCategory : a.skillName.compareTo(b.skillName);
+    });
 }
 
 final NotifierProvider<SkillsController, PlanningLoad<List<Skill>>>
@@ -567,22 +566,24 @@ class UtilizationTargetsController
     }
   }
 
-  Future<PlanningOutcome> save(UtilizationTargetDraft draft) => _guard(() async {
-    final UtilizationTarget saved = await _repo.saveUtilizationTarget(draft);
-    final List<UtilizationTarget> current =
-        state.data ?? const <UtilizationTarget>[];
-    state = state.loaded(
-      _sorted(<UtilizationTarget>[
-        ...current.where(
-          (UtilizationTarget t) =>
-              t.id != saved.id &&
-              !(t.departmentId == saved.departmentId &&
-                  t.costCenterId == saved.costCenterId),
-        ),
-        saved,
-      ]),
-    );
-  });
+  Future<PlanningOutcome> save(UtilizationTargetDraft draft) => _guard(
+    () async {
+      final UtilizationTarget saved = await _repo.saveUtilizationTarget(draft);
+      final List<UtilizationTarget> current =
+          state.data ?? const <UtilizationTarget>[];
+      state = state.loaded(
+        _sorted(<UtilizationTarget>[
+          ...current.where(
+            (UtilizationTarget t) =>
+                t.id != saved.id &&
+                !(t.departmentId == saved.departmentId &&
+                    t.costCenterId == saved.costCenterId),
+          ),
+          saved,
+        ]),
+      );
+    },
+  );
 
   /// Default first, then departments, then cost centers.
   List<UtilizationTarget> _sorted(List<UtilizationTarget> rows) =>
@@ -650,7 +651,10 @@ class LocalHolidaysController
       });
 }
 
-final NotifierProvider<LocalHolidaysController, PlanningLoad<List<LocalHoliday>>>
+final NotifierProvider<
+  LocalHolidaysController,
+  PlanningLoad<List<LocalHoliday>>
+>
 localHolidaysProvider =
     NotifierProvider<LocalHolidaysController, PlanningLoad<List<LocalHoliday>>>(
       LocalHolidaysController.new,

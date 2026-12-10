@@ -120,10 +120,7 @@ class _Row extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: c.textSecondary,
-                fontSize: FfFont.sm,
-              ),
+              style: TextStyle(color: c.textSecondary, fontSize: FfFont.sm),
             ),
           ),
           const SizedBox(width: FfSpace.space3),

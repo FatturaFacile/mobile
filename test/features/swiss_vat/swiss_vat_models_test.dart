@@ -28,28 +28,28 @@ void main() {
       expect(SwissVatDomain.isValidUidMwst('116281710'), isTrue);
       expect(SwissVatDomain.isValidUidMwst('CHE-116.281.711 MWST'), isFalse);
       expect(SwissVatDomain.isValidUidMwst('CHE-000.000.000 MWST'), isFalse);
-      expect(
-        SwissVatDomain.normalizeUid('116281710'),
-        'CHE-116.281.710 MWST',
-      );
+      expect(SwissVatDomain.normalizeUid('116281710'), 'CHE-116.281.710 MWST');
     });
 
-    test('identifies foreign suppliers subject to Bezugsteuer outside CH/LI', () {
-      expect(SwissVatDomain.isForeignSupplierForBezugsteuer('de'), isTrue);
-      expect(SwissVatDomain.isForeignSupplierForBezugsteuer('CH'), isFalse);
-      expect(SwissVatDomain.isForeignSupplierForBezugsteuer('LI'), isFalse);
-      expect(
-        SwissVatDomain.isForeignSupplierForBezugsteuer(
-          'DE',
-          chargedSwissVat: 81.0,
-        ),
-        isFalse,
-      );
-      expect(
-        SwissVatDomain.previewBezugsteuerTax(1000, DateTime(2026, 2, 1)),
-        81.0,
-      );
-    });
+    test(
+      'identifies foreign suppliers subject to Bezugsteuer outside CH/LI',
+      () {
+        expect(SwissVatDomain.isForeignSupplierForBezugsteuer('de'), isTrue);
+        expect(SwissVatDomain.isForeignSupplierForBezugsteuer('CH'), isFalse);
+        expect(SwissVatDomain.isForeignSupplierForBezugsteuer('LI'), isFalse);
+        expect(
+          SwissVatDomain.isForeignSupplierForBezugsteuer(
+            'DE',
+            chargedSwissVat: 81.0,
+          ),
+          isFalse,
+        );
+        expect(
+          SwissVatDomain.previewBezugsteuerTax(1000, DateTime(2026, 2, 1)),
+          81.0,
+        );
+      },
+    );
 
     test('previews LIVA Art. 30-33 input tax adjustments accurately', () {
       final double autoMovable = SwissVatDomain.previewAdjustmentAmount(

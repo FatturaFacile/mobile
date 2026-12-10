@@ -31,11 +31,12 @@ abstract final class RebateFormat {
   static String _swiss(String text) => text.replaceAll("'", '’');
 
   /// A quantity with up to three decimals.
-  static String quantity(Dec value, String languageCode) =>
-      _swiss(
-        NumberFormat('#,##0.###', intlLocale(languageCode))
-            .format(value.toDouble()),
-      );
+  static String quantity(Dec value, String languageCode) => _swiss(
+    NumberFormat(
+      '#,##0.###',
+      intlLocale(languageCode),
+    ).format(value.toDouble()),
+  );
 
   /// `12.5%`, two decimals at most.
   static String percent(Dec value, String languageCode) =>
@@ -49,7 +50,9 @@ abstract final class RebateFormat {
     final String y = date.year.toString().padLeft(4, '0');
     final String m = date.month.toString().padLeft(2, '0');
     final String d = date.day.toString().padLeft(2, '0');
-    return languageCode.toLowerCase().startsWith('en') ? '$y-$m-$d' : '$d.$m.$y';
+    return languageCode.toLowerCase().startsWith('en')
+        ? '$y-$m-$d'
+        : '$d.$m.$y';
   }
 
   /// `01.01.2027 – 31.12.2027`.

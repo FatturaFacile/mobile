@@ -29,18 +29,23 @@ void main() {
   tearDown(() => container.dispose());
 
   group('hub', () {
-    test('load flushes the outbox first, then refreshes the three lists', () async {
-      await container.read(supplierRebatesHubProvider.notifier).load();
+    test(
+      'load flushes the outbox first, then refreshes the three lists',
+      () async {
+        await container.read(supplierRebatesHubProvider.notifier).load();
 
-      final SupplierRebatesHubState s = container.read(supplierRebatesHubProvider);
-      expect(repo.flushes, 1);
-      expect(s.agreements.single.id, 'a1');
-      expect(s.proposals.single.id, 'p1');
-      expect(s.contracts.single.id, 'sc1');
-      expect(s.fromCache, isFalse);
-      expect(s.loading, isFalse);
-      expect(s.error, isNull);
-    });
+        final SupplierRebatesHubState s = container.read(
+          supplierRebatesHubProvider,
+        );
+        expect(repo.flushes, 1);
+        expect(s.agreements.single.id, 'a1');
+        expect(s.proposals.single.id, 'p1');
+        expect(s.contracts.single.id, 'sc1');
+        expect(s.fromCache, isFalse);
+        expect(s.loading, isFalse);
+        expect(s.error, isNull);
+      },
+    );
 
     test('offline keeps the cached copy and flags it', () async {
       repo
@@ -50,7 +55,9 @@ void main() {
 
       await container.read(supplierRebatesHubProvider.notifier).load();
 
-      final SupplierRebatesHubState s = container.read(supplierRebatesHubProvider);
+      final SupplierRebatesHubState s = container.read(
+        supplierRebatesHubProvider,
+      );
       expect(s.agreements, hasLength(1));
       expect(s.proposals, hasLength(1));
       expect(s.fromCache, isTrue);
@@ -62,7 +69,9 @@ void main() {
 
       await container.read(supplierRebatesHubProvider.notifier).load();
 
-      final SupplierRebatesHubState s = container.read(supplierRebatesHubProvider);
+      final SupplierRebatesHubState s = container.read(
+        supplierRebatesHubProvider,
+      );
       expect(s.agreements, hasLength(1));
       expect(s.error, isNull);
       expect(s.fromCache, isFalse);
@@ -88,7 +97,9 @@ void main() {
 
       await container.read(supplierRebatesHubProvider.notifier).load();
 
-      final SupplierRebatesHubState s = container.read(supplierRebatesHubProvider);
+      final SupplierRebatesHubState s = container.read(
+        supplierRebatesHubProvider,
+      );
       expect(s.pendingFor('p1'), 1);
       expect(s.pendingFor('p2'), 0);
     });
@@ -110,28 +121,35 @@ void main() {
       expect(s.error, isNull);
     });
 
-    test('offline it works from the cached tiers and the last known volume', () async {
-      repo
-        ..cacheAgreements = <RebateAgreement>[agreement()]
-        ..cacheProgress = AgreementProgress.fromJson(progressJson(volume: '260000.00'))
-        ..refreshError = const RebateException(RebateErrorKind.offline);
+    test(
+      'offline it works from the cached tiers and the last known volume',
+      () async {
+        repo
+          ..cacheAgreements = <RebateAgreement>[agreement()]
+          ..cacheProgress = AgreementProgress.fromJson(
+            progressJson(volume: '260000.00'),
+          )
+          ..refreshError = const RebateException(RebateErrorKind.offline);
 
-      await container.read(agreementDetailProvider.notifier).load('a1');
+        await container.read(agreementDetailProvider.notifier).load('a1');
 
-      final AgreementDetailState s = container.read(agreementDetailProvider);
-      expect(s.synced, isFalse);
-      expect(s.error!.kind, RebateErrorKind.offline);
-      expect(s.volume.toFixed2(), '260000.00');
-      // Recomputed on the phone: tier two (3% + 500 flat) and 240000 to go to tier three.
-      expect(s.tierProgress!.currentTier!.threshold.toFixed2(), '250000.00');
-      expect(s.tierProgress!.accruedRebate.toFixed2(), '8300.00');
-      expect(s.tierProgress!.distanceToNext!.toFixed2(), '240000.00');
-    });
+        final AgreementDetailState s = container.read(agreementDetailProvider);
+        expect(s.synced, isFalse);
+        expect(s.error!.kind, RebateErrorKind.offline);
+        expect(s.volume.toFixed2(), '260000.00');
+        // Recomputed on the phone: tier two (3% + 500 flat) and 240000 to go to tier three.
+        expect(s.tierProgress!.currentTier!.threshold.toFixed2(), '250000.00');
+        expect(s.tierProgress!.accruedRebate.toFixed2(), '8300.00');
+        expect(s.tierProgress!.distanceToNext!.toFixed2(), '240000.00');
+      },
+    );
 
     test('a fixed bonus agreement exposes the bonus progress', () async {
       repo
         ..remoteAgreements = <RebateAgreement>[agreement(type: 'fixed_bonus')]
-        ..remoteProgress = AgreementProgress.fromJson(progressJson(volume: '30000.00'));
+        ..remoteProgress = AgreementProgress.fromJson(
+          progressJson(volume: '30000.00'),
+        );
 
       await container.read(agreementDetailProvider.notifier).load('a1');
 
@@ -144,11 +162,15 @@ void main() {
 
   group('proposal detail', () {
     setUp(() {
-      repo.remoteProposals = <SettlementProposal>[proposal(status: 'pending_approval')];
+      repo.remoteProposals = <SettlementProposal>[
+        proposal(status: 'pending_approval'),
+      ];
     });
 
     test('online approval is sent with the proposal version and the proposal is refreshed', () async {
-      final ProposalDetailController ctrl = container.read(proposalDetailProvider.notifier);
+      final ProposalDetailController ctrl = container.read(
+        proposalDetailProvider.notifier,
+      );
       await ctrl.load('p1');
       // Set after the load: the fake applies it to every refresh.
       repo.statusAfterAction = ProposalStatus.approved;
@@ -165,7 +187,9 @@ void main() {
 
     test('offline the action is queued, the buttons lock and the status stays as seen', () async {
       repo.nextStatus = ActionStatus.queued;
-      final ProposalDetailController ctrl = container.read(proposalDetailProvider.notifier);
+      final ProposalDetailController ctrl = container.read(
+        proposalDetailProvider.notifier,
+      );
       await ctrl.load('p1');
 
       await ctrl.act(ProposalAction.approve);
@@ -185,7 +209,9 @@ void main() {
       repo
         ..nextStatus = ActionStatus.rejected
         ..nextDetail = 'Version conflict';
-      final ProposalDetailController ctrl = container.read(proposalDetailProvider.notifier);
+      final ProposalDetailController ctrl = container.read(
+        proposalDetailProvider.notifier,
+      );
       await ctrl.load('p1');
 
       await ctrl.act(ProposalAction.approve);
@@ -196,7 +222,9 @@ void main() {
     });
 
     test('an action that does not fit the status is ignored', () async {
-      final ProposalDetailController ctrl = container.read(proposalDetailProvider.notifier);
+      final ProposalDetailController ctrl = container.read(
+        proposalDetailProvider.notifier,
+      );
       await ctrl.load('p1');
 
       await ctrl.act(ProposalAction.submit);
@@ -205,13 +233,15 @@ void main() {
     });
 
     test('the available actions follow the status', () async {
-      final ProposalDetailController ctrl = container.read(proposalDetailProvider.notifier);
+      final ProposalDetailController ctrl = container.read(
+        proposalDetailProvider.notifier,
+      );
       await ctrl.load('p1');
 
-      expect(container.read(proposalDetailProvider).availableActions, <ProposalAction>[
-        ProposalAction.approve,
-        ProposalAction.cancel,
-      ]);
+      expect(
+        container.read(proposalDetailProvider).availableActions,
+        <ProposalAction>[ProposalAction.approve, ProposalAction.cancel],
+      );
     });
 
     test('dismissing a rejected action drops it from the list', () async {
@@ -224,7 +254,9 @@ void main() {
           detail: 'No',
         ),
       ];
-      final ProposalDetailController ctrl = container.read(proposalDetailProvider.notifier);
+      final ProposalDetailController ctrl = container.read(
+        proposalDetailProvider.notifier,
+      );
       await ctrl.load('p1');
       expect(container.read(proposalDetailProvider).hasPending, isFalse);
 
@@ -248,14 +280,17 @@ void main() {
   });
 
   group('blanket balance', () {
-    test('loads the contract from the cache and the balance from the server', () async {
-      await container.read(blanketBalanceProvider.notifier).load('sc1');
+    test(
+      'loads the contract from the cache and the balance from the server',
+      () async {
+        await container.read(blanketBalanceProvider.notifier).load('sc1');
 
-      final BlanketBalanceState s = container.read(blanketBalanceProvider);
-      expect(s.contract!.contractNumber, 'RV-2027-1');
-      expect(s.balance!.alerts.single.code, BalanceAlertCode.ceilingNear);
-      expect(s.error, isNull);
-    });
+        final BlanketBalanceState s = container.read(blanketBalanceProvider);
+        expect(s.contract!.contractNumber, 'RV-2027-1');
+        expect(s.balance!.alerts.single.code, BalanceAlertCode.ceilingNear);
+        expect(s.error, isNull);
+      },
+    );
 
     test('offline shows the cached balance', () async {
       repo

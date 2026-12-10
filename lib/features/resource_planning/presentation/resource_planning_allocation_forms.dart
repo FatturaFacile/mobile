@@ -81,7 +81,9 @@ class _ProjectPickerPageState extends ConsumerState<ProjectPickerPage> {
   @override
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = rpStrings(ref);
-    final PlanningLoad<List<ProjectRef>> state = ref.watch(projectSearchProvider);
+    final PlanningLoad<List<ProjectRef>> state = ref.watch(
+      projectSearchProvider,
+    );
     final List<ProjectRef>? projects = state.data;
     final FfColors c = rpColors(context);
     return Scaffold(
@@ -193,7 +195,10 @@ class _AllocationFormPageState extends ConsumerState<AllocationFormPage> {
     _employeeId = widget.initialEmployeeId;
     final DateTime now = ref.read(resourcePlanningClockProvider)();
     final DateTime start = DateTime.utc(now.year, now.month, now.day);
-    _range = DateTimeRange(start: start, end: start.add(const Duration(days: 4)));
+    _range = DateTimeRange(
+      start: start,
+      end: start.add(const Duration(days: 4)),
+    );
     Future<void>.microtask(() {
       ref.read(resourcesProvider.notifier).load();
       ref.read(skillsProvider.notifier).load();
@@ -277,8 +282,11 @@ class _AllocationFormPageState extends ConsumerState<AllocationFormPage> {
   Widget build(BuildContext context) {
     final ResourcePlanningStrings s = rpStrings(ref);
     final FfColors c = rpColors(context);
-    final PlanningLoad<List<ResourceLookup>> resources = ref.watch(resourcesProvider);
-    final List<ResourceLookup> employees = resources.data ?? const <ResourceLookup>[];
+    final PlanningLoad<List<ResourceLookup>> resources = ref.watch(
+      resourcesProvider,
+    );
+    final List<ResourceLookup> employees =
+        resources.data ?? const <ResourceLookup>[];
     final PlanningLoad<List<Skill>> skillsState = ref.watch(skillsProvider);
     final List<Skill> skills = skillsState.data ?? const <Skill>[];
     return Scaffold(
@@ -300,7 +308,10 @@ class _AllocationFormPageState extends ConsumerState<AllocationFormPage> {
             DropdownButton<String>(
               key: const Key('rp-form-employee'),
               isExpanded: true,
-              value: employees.any((ResourceLookup e) => e.employeeId == _employeeId)
+              value:
+                  employees.any(
+                    (ResourceLookup e) => e.employeeId == _employeeId,
+                  )
                   ? _employeeId
                   : null,
               items: <DropdownMenuItem<String>>[
@@ -338,7 +349,9 @@ class _AllocationFormPageState extends ConsumerState<AllocationFormPage> {
                 child: Text(
                   _project?.label ?? s(RS.noProjectChosen),
                   key: const Key('rp-form-project-label'),
-                  style: TextStyle(color: _project == null ? c.textMuted : null),
+                  style: TextStyle(
+                    color: _project == null ? c.textMuted : null,
+                  ),
                 ),
               ),
               if (_project != null)
@@ -589,7 +602,10 @@ class _AllocationEditPageState extends ConsumerState<AllocationEditPage> {
       context,
       s,
       title: s(RS.deleteAllocationTitle),
-      body: s(RS.deleteAllocationBody, params: <String, Object>{'name': _a.employeeName}),
+      body: s(
+        RS.deleteAllocationBody,
+        params: <String, Object>{'name': _a.employeeName},
+      ),
     );
     if (!confirmed || !mounted) {
       return;
@@ -627,12 +643,17 @@ class _AllocationEditPageState extends ConsumerState<AllocationEditPage> {
   }) => DropdownButton<String>(
     key: key,
     isExpanded: true,
-    value: employees.any((ResourceLookup e) => e.employeeId == value) ? value : null,
+    value: employees.any((ResourceLookup e) => e.employeeId == value)
+        ? value
+        : null,
     hint: noneLabel == null ? null : Text(noneLabel),
     items: <DropdownMenuItem<String>>[
       for (final ResourceLookup e in employees)
         if (e.employeeId != _a.employeeId)
-          DropdownMenuItem<String>(value: e.employeeId, child: Text(e.fullName)),
+          DropdownMenuItem<String>(
+            value: e.employeeId,
+            child: Text(e.fullName),
+          ),
     ],
     onChanged: onChanged,
   );
@@ -706,7 +727,9 @@ class _AllocationEditPageState extends ConsumerState<AllocationEditPage> {
             TextField(
               key: const Key('rp-edit-hours'),
               controller: _hours,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(labelText: s(RS.hoursPerDayField)),
             ),
           ] else if (_strategy == RebalanceStrategy.shift)
@@ -730,7 +753,9 @@ class _AllocationEditPageState extends ConsumerState<AllocationEditPage> {
               onPressed: () async {
                 final DateTime? d = await _pickDay(_splitDate);
                 if (d != null) {
-                  setState(() => _splitDate = DateTime.utc(d.year, d.month, d.day));
+                  setState(
+                    () => _splitDate = DateTime.utc(d.year, d.month, d.day),
+                  );
                 }
               },
               child: Text('${s(RS.splitDateField)}: ${ymd(_splitDate)}'),

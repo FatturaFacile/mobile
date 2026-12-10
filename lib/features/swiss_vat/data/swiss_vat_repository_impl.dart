@@ -110,14 +110,12 @@ class SwissVatRepositoryImpl implements SwissVatRepository {
   }
 
   @override
-  Future<List<SwissVatTaxCode>> cachedTaxCodes(String tenantId) async =>
-      <SwissVatTaxCode>[
-        for (final EntityRecord r in await _rows(
-          tenantId,
-          swissVatTaxCodeEntity,
-        ))
-          SwissVatTaxCode.fromJson(_decode(r.payload)),
-      ];
+  Future<List<SwissVatTaxCode>> cachedTaxCodes(
+    String tenantId,
+  ) async => <SwissVatTaxCode>[
+    for (final EntityRecord r in await _rows(tenantId, swissVatTaxCodeEntity))
+      SwissVatTaxCode.fromJson(_decode(r.payload)),
+  ];
 
   @override
   Future<List<SwissVatTaxCode>> refreshTaxCodes(String tenantId) async {
@@ -410,7 +408,10 @@ class SwissVatRepositoryImpl implements SwissVatRepository {
         q.entityId,
     };
     final List<InputTaxAdjustment> keep = <InputTaxAdjustment>[
-      for (final InputTaxAdjustment a in await cachedAdjustments(tenantId, year))
+      for (final InputTaxAdjustment a in await cachedAdjustments(
+        tenantId,
+        year,
+      ))
         if (a.pending && waiting.contains(a.id)) a,
     ];
     await _replace(
@@ -579,11 +580,11 @@ class SwissVatRepositoryImpl implements SwissVatRepository {
 
   // --- Helpers & Local Store --------------------------------------------------------------------------------------
 
-  static List<SwissVatReturn> _sortReturns(List<SwissVatReturn> list) => list
-    ..sort((SwissVatReturn a, SwissVatReturn b) {
-      final int y = b.fiscalYear.compareTo(a.fiscalYear);
-      return y != 0 ? y : b.periodNumber.compareTo(a.periodNumber);
-    });
+  static List<SwissVatReturn> _sortReturns(List<SwissVatReturn> list) =>
+      list..sort((SwissVatReturn a, SwissVatReturn b) {
+        final int y = b.fiscalYear.compareTo(a.fiscalYear);
+        return y != 0 ? y : b.periodNumber.compareTo(a.periodNumber);
+      });
 
   static Map<String, dynamic> _unwrapDataMap(Object? raw) {
     final Map<String, dynamic> top = _map(raw);
@@ -602,11 +603,12 @@ class SwissVatRepositoryImpl implements SwissVatRepository {
     ];
   }
 
-  static List<Map<String, dynamic>> _maps(Object? raw) => <Map<String, dynamic>>[
-    if (raw is List)
-      for (final dynamic i in raw)
-        if (i is Map) Map<String, dynamic>.from(i),
-  ];
+  static List<Map<String, dynamic>> _maps(Object? raw) =>
+      <Map<String, dynamic>>[
+        if (raw is List)
+          for (final dynamic i in raw)
+            if (i is Map) Map<String, dynamic>.from(i),
+      ];
 
   static Map<String, dynamic> _decode(String payload) =>
       Map<String, dynamic>.from(jsonDecode(payload) as Map<dynamic, dynamic>);

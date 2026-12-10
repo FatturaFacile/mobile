@@ -89,7 +89,10 @@ Map<String, dynamic> progressJson({String volume = '120000.00'}) =>
         'settled': '0.00',
       },
       'tiers': <Map<String, dynamic>>[
-        <String, dynamic>{...tierJson('100000.00', '2.00'), 'max_threshold': '250000.00'},
+        <String, dynamic>{
+          ...tierJson('100000.00', '2.00'),
+          'max_threshold': '250000.00',
+        },
         <String, dynamic>{
           ...tierJson('250000.00', '3.00', '500.00'),
           'max_threshold': '500000.00',
