@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:fattura_facile/design/ff_tokens.dart';
 import 'package:fattura_facile/features/receivables/domain/money.dart';
 import 'package:fattura_facile/features/receivables/domain/receivables_models.dart';
@@ -17,6 +19,7 @@ const List<LocalizationsDelegate<dynamic>> _delegates =
     <LocalizationsDelegate<dynamic>>[
       GlobalMaterialLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
     ];
 
 void main() {
@@ -56,6 +59,12 @@ void main() {
         child: MaterialApp(
           theme: ffThemeData(),
           locale: locale,
+          supportedLocales: const <Locale>[
+            Locale('en'),
+            Locale('it'),
+            Locale('de'),
+            Locale('fr'),
+          ],
           localizationsDelegates: _delegates,
           home: child,
         ),
@@ -67,8 +76,10 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  String textOf(WidgetTester tester, String key) =>
-      tester.widget<Text>(find.byKey(Key(key))).data!;
+  String textOf(WidgetTester tester, String key) {
+    final Widget found = tester.widget(find.byKey(Key(key)));
+    return found is LabeledAmount ? found.value : (found as Text).data!;
+  }
 
   Future<void> openCustomer(
     WidgetTester tester, {
@@ -863,7 +874,7 @@ void main() {
     ) async {
       final CreditPosition ok = CreditPosition.fromJson(<String, dynamic>{
         ...creditJson(),
-        'exposure': <String, dynamic>{},
+        'exposure': const <String, dynamic>{},
       });
       await tester.pumpWidget(wrap(CreditBlockBanner(position: ok)));
       expect(find.byKey(const Key('credit-banner-blocked')), findsNothing);

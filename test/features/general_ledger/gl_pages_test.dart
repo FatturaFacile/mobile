@@ -294,7 +294,7 @@ void main() {
         totals: <String, int>{'debit': 4000000, 'credit': 4000000},
         isBalanced: true,
       );
-      await tester.pumpWidget(host(const TrialBalanceTab()));
+      await tester.pumpWidget(host(const Scaffold(body: TrialBalanceTab())));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('gl-trial-row-1000')), findsOneWidget);

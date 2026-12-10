@@ -53,9 +53,18 @@ void main() {
     child: MaterialApp(theme: ffThemeData(), home: child),
   );
 
+  /// [testWidgets] that unmounts the page at the end: drift closes its query streams on a zero-length timer.
+  void testPage(String description, WidgetTesterCallback body) {
+    testWidgets(description, (WidgetTester tester) async {
+      await body(tester);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(Duration.zero);
+    });
+  }
+
   CountSession session() => CountSession.fromJson(sessionJson('s1'));
 
-  testWidgets(
+  testPage(
     'my counts lists the assigned session with the frozen badge and progress',
     (WidgetTester tester) async {
       await tester.pumpWidget(host(const InventoryCountListPage()));
@@ -69,14 +78,14 @@ void main() {
     },
   );
 
-  testWidgets('my counts shows the empty state', (WidgetTester tester) async {
+  testPage('my counts shows the empty state', (WidgetTester tester) async {
     f.route(sessions: <Map<String, dynamic>>[]);
     await tester.pumpWidget(host(const InventoryCountListPage()));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('count-empty')), findsOneWidget);
   });
 
-  testWidgets(
+  testPage(
     'the sheet is blind: notice shown, no system quantity, recount hint without previous value',
     (WidgetTester tester) async {
       await tester.pumpWidget(host(CountSheetPage(session: session())));
@@ -97,7 +106,7 @@ void main() {
     },
   );
 
-  testWidgets('the counted filter shows the own quantity', (
+  testPage('the counted filter shows the own quantity', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(host(CountSheetPage(session: session())));
@@ -111,7 +120,7 @@ void main() {
     expect(find.byKey(const Key('count-line-l1')), findsNothing);
   });
 
-  testWidgets('searching narrows the list', (WidgetTester tester) async {
+  testPage('searching narrows the list', (WidgetTester tester) async {
     await tester.pumpWidget(host(CountSheetPage(session: session())));
     await tester.pumpAndSettle();
 
@@ -122,7 +131,7 @@ void main() {
     expect(find.byKey(const Key('count-line-l1')), findsNothing);
   });
 
-  testWidgets('the camera scan opens the quantity entry of the matching line', (
+  testPage('the camera scan opens the quantity entry of the matching line', (
     WidgetTester tester,
   ) async {
     scanned = 'EAN-l1';
@@ -136,7 +145,7 @@ void main() {
     expect(find.text('Counted quantity'), findsOneWidget);
   });
 
-  testWidgets(
+  testPage(
     'entering a quantity offline queues it and shows the pending counter and badge',
     (WidgetTester tester) async {
       await tester.pumpWidget(host(CountSheetPage(session: session())));
@@ -157,14 +166,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Saved on the device: it will sync'), findsOneWidget);
-      expect(find.byKey(const Key('count-pending-l1')), findsOneWidget);
       expect(find.text('1 counts to sync'), findsOneWidget);
       expect(find.byKey(const Key('count-sync-now')), findsOneWidget);
       expect(await f.repo.pendingCount(tenant), 1);
+
+      // The line has left "to count": its badge is under "counted".
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('count-filter')),
+          matching: find.textContaining('Counted'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('count-pending-l1')), findsOneWidget);
     },
   );
 
-  testWidgets('an invalid quantity is refused without saving', (
+  testPage('an invalid quantity is refused without saving', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(host(CountSheetPage(session: session())));
@@ -179,7 +197,7 @@ void main() {
     expect(await f.repo.pendingCount(tenant), 0);
   });
 
-  testWidgets('sync now sends the pending entry and the counter disappears', (
+  testPage('sync now sends the pending entry and the counter disappears', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(host(CountSheetPage(session: session())));
@@ -200,7 +218,7 @@ void main() {
     expect(await f.repo.pendingCount(tenant), 0);
   });
 
-  testWidgets('a line refused by the server is surfaced and can be dismissed', (
+  testPage('a line refused by the server is surfaced and can be dismissed', (
     WidgetTester tester,
   ) async {
     f.route(
@@ -216,6 +234,7 @@ void main() {
       lineId: 'l1',
       quantity: 4,
     );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('count-sync-now')));
     await tester.pumpAndSettle();

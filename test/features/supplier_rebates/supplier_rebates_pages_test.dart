@@ -194,9 +194,10 @@ void main() {
     testWidgets('approving asks for a confirmation, then sends the action and confirms', (
       WidgetTester tester,
     ) async {
-      repo.statusAfterAction = ProposalStatus.approved;
       await pumpPage(tester, host(const ProposalDetailPage(proposalId: 'p1')));
       await tester.pumpAndSettle();
+      // Set after the load: the fake applies it to every refresh.
+      repo.statusAfterAction = ProposalStatus.approved;
       expect(action(ProposalAction.approve), findsOneWidget);
       expect(action(ProposalAction.submit), findsNothing);
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design/ff_tokens.dart';
 import '../domain/resource_planning_models.dart';
+import '../domain/resource_planning_repository.dart';
 import 'resource_planning_controller.dart';
 import 'resource_planning_strings.dart';
 import 'resource_planning_ui.dart';

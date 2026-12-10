@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 /// The strokes drawn on glass. A stroke is a list of points; lifting the finger ends it.
@@ -116,6 +117,8 @@ class SignaturePad extends StatelessWidget {
       ),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        // Keep the first stretch of each stroke, from where the finger lands.
+        dragStartBehavior: DragStartBehavior.down,
         onPanStart: (d) => controller.startStroke(d.localPosition),
         onPanUpdate: (d) => controller.extendStroke(d.localPosition),
         child: ListenableBuilder(
