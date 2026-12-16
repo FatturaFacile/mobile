@@ -89,7 +89,6 @@ android/ ios/ linux/ macos/ web/ windows/   # platform hosts
 | :--- | :--- |
 | [`web-api`](https://github.com/FatturaFacile/web-api) | Backend API (`/api/v1`, mobile endpoints under `/mobile`) |
 | [`web-frontend`](https://github.com/FatturaFacile/web-frontend) | Web client; the design tokens come from it |
-| [`database`](https://github.com/FatturaFacile/database) | Reference relational schema |
 | [`FatturaFacile`](https://github.com/FatturaFacile/FatturaFacile) | Organization overview and repository map |
 
 ## Documentation
