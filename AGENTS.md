@@ -45,11 +45,23 @@
   `dart format --output=none --set-exit-if-changed . && flutter analyze && flutter test`
 - Coverage (CI parity): `flutter test --coverage`
 
-## Strict Git Workflow (`dev`-only, ZERO PRs, ZERO Leftovers)
-- **Target branch**: integrate all work directly into `dev` via local merge from primary repo root:
-  `git checkout dev && git pull --rebase origin dev && git merge --no-ff <branch>`
-- **FORBIDDEN**: NEVER commit, merge, or push to `main`; NEVER create Pull Requests (`gh pr create` / `gh pr`).
-- **Worktrees**: if working in a linked git worktree, finish commits/tests on the feature branch, then run the `dev` merge from the primary repo root.
-- **Autonomous conflict resolution**: resolve all merge conflicts autonomously, preserving Clean Architecture, strict types, Drift/SQLite migrations, and all 4 locales (`it`, `de`, `fr`, `en`).
-- **Push gate**: NEVER push to `origin dev` unless `dart format --output=none --set-exit-if-changed . && flutter analyze && flutter test` all pass with zero warnings/errors.
-- **Mandatory cleanup**: after pushing `dev`, ALWAYS delete merged local/remote feature branches (`git branch -D <branch>`, `git push origin --delete <branch>`), remove linked worktrees (`git worktree remove --force <path> && git worktree prune`), and delete session temp/debug files so `git status` is clean.
+## Git Workflow (PR + Review into `dev`)
+The GitHub `dev` and `main` branch ruleset (`General`, active) is the single source of truth for branching and merges.
+- **Branching & worktrees**: always create a dedicated branch (or linked git worktree) from `dev`. Never commit, merge, or push directly to `dev` or `main`.
+- **Signed commits**: all commits targeting `dev` (or `main`) must be cryptographically signed (`required_signatures`).
+- **Pull Requests**: push your branch and open a Pull Request targeting `dev`. Squash merge only (`allowed_merge_methods: ["squash"]`); linear history is enforced, and deletions and force pushes are blocked.
+- **Required review**:
+  - At least **1 approving review** (`required_approving_review_count: 1`).
+  - **Code owner review required** (`require_code_owner_review: true`; per [.github/CODEOWNERS](.github/CODEOWNERS): `* @aledv @davide-nava`).
+  - Stale reviews are dismissed on push (`dismiss_stale_reviews_on_push: true`).
+  - All review threads must be resolved before merging (`required_review_thread_resolution: true`).
+  - Extra approval required for unattributed changes (`require_extra_approval_for_unattributed_changes: true`).
+- **Required checks & quality gates**:
+  - `Build & Test` ([.github/workflows/build.yml](.github/workflows/build.yml), job `Flutter Analyze, Test & SonarQube`) runs on `push` and `pull_request` to `dev` and `main` (`flutter pub get --enforce-lockfile`, `flutter analyze`, `flutter test --coverage`).
+  - Strict up-to-date branch policy (`strict_required_status_checks_policy: true`). The ruleset's explicit `required_status_checks` list is currently empty.
+  - **CodeQL** code scanning: `security_alerts_threshold: high_or_higher`, `alerts_threshold: all`.
+  - **Code quality**: `severity: all`.
+  - **Code coverage**: minimum `85%`, max coverage drop `1%`.
+- **Conflict resolution**: resolve conflicts on your feature branch while preserving Clean Architecture, strict types, Drift/SQLite migrations, and all 4 locales (`it`, `de`, `fr`, `en`).
+- **AI agents**: prepare the branch, signed commit(s) (or flag explicitly if signing is not configured in the environment), and PR title/description. Leave pushing, opening, and merging the PR to manual confirmation unless explicitly authorized.
+- **Cleanup**: after the PR is merged into `dev`, delete the merged local/remote feature branch and remove any linked worktree (`git worktree remove --force <path> && git worktree prune`) so `git status` is clean.

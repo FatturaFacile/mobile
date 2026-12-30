@@ -86,7 +86,7 @@ flutter test
 flutter test --coverage
 ```
 
-The `Build & Test` GitHub Actions workflow (`.github/workflows/build.yml`) runs on pushes and pull requests to `main` and `dev`. It checks out the repository, sets up the stable Flutter SDK, installs dependencies with the lockfile enforced, runs `flutter analyze`, and runs `flutter test --coverage`. `.github/workflows/telegram.yml` sends Telegram notifications for pushes and pull requests on `main`.
+The `Build & Test` GitHub Actions workflow (`.github/workflows/build.yml`) runs on pushes and pull requests to `main` and `dev`. It checks out the repository, sets up the stable Flutter SDK, installs dependencies with the lockfile enforced, runs `flutter analyze`, and runs `flutter test --coverage`. SonarCloud analyses the repository via Automatic Analysis. `.github/workflows/telegram.yml` sends Telegram notifications for pushes and pull requests on `main`.
 
 ## Project Structure
 
@@ -115,5 +115,7 @@ android/ ios/ linux/ macos/ web/ windows/  # platform hosts
 ## License & Contributing
 
 This project is licensed under the [MIT License](LICENSE).
+
+`dev` is the default branch — open pull requests against `dev` (`main` is the release line). Both branches are protected by the `General` ruleset: squash merge only, linear history, signed commits, 1 approving code-owner review (`.github/CODEOWNERS`), CodeQL scanning, code quality checks, and code coverage (minimum 85%, max drop 1%).
 
 No `CONTRIBUTING.md` file is currently present in this repository. Use the existing repository conventions and ensure formatting, analysis, and tests pass before submitting changes.
