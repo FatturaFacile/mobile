@@ -42,7 +42,18 @@ jobs:
         run: flutter analyze
 
       - name: Run unit & widget tests with coverage
-        run: flutter test --coverage
+        run: flutter test --coverage --branch-coverage
+
+      - name: Require 90% line and branch coverage
+        shell: bash
+        run: |
+          awk -F: '/^LF:/ { lf += $2 } /^LH:/ { lh += $2 } /^BRF:/ { bf += $2 } /^BRH:/ { bh += $2 }
+            END {
+              line = lf ? 100 * lh / lf : 0
+              branch = bf ? 100 * bh / bf : 0
+              printf "coverage: line %.2f%%, branch %.2f%% (minimum 90%%)\n", line, branch
+              exit !(line >= 90 && branch >= 90)
+            }' coverage/lcov.info
 
       # SonarCloud analyses this repository with Automatic Analysis: a CI scan on top of it fails
       # ("You are running CI analysis while Automatic Analysis is enabled")
